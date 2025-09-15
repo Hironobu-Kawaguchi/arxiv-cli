@@ -132,8 +132,13 @@ arxiv-cli bookmark remove <paper_id>
 arxiv-cli bookmark tag <paper_id> <tag>
 
 # ダウンロード
-arxiv-cli download <paper_id>
-arxiv-cli download --list  # ブックマーク一括ダウンロード
+arxiv-cli download <paper_id>                    # 全フォーマットダウンロード
+arxiv-cli download <paper_id> --pdf             # PDF のみ
+arxiv-cli download <paper_id> --latex           # LaTeX ソースのみ
+arxiv-cli download <paper_id> --abstract        # Abstract のみ
+arxiv-cli download <paper_id> --meta            # メタデータのみ
+arxiv-cli download <paper_id> --format pdf,latex # 複数フォーマット指定
+arxiv-cli download --list                       # ブックマーク一括ダウンロード
 
 # 設定
 arxiv-cli config set download_dir "/path/to/papers"
@@ -161,6 +166,13 @@ class Paper:
     categories: List[str]      # カテゴリリスト
     pdf_url: str              # PDF URL
     abs_url: str              # Abstract URL
+    source_url: Optional[str]  # LaTeXソースURL
+    doi: Optional[str]         # DOI
+    journal_ref: Optional[str] # 雑誌参照
+    msc_class: Optional[str]   # MSCクラス
+    acm_class: Optional[str]   # ACMクラス
+    report_no: Optional[str]   # レポート番号
+    comments: Optional[str]    # コメント
 
 @dataclass
 class Bookmark:
@@ -174,7 +186,11 @@ class Bookmark:
 - **bookmarks.json**: ブックマーク情報
 - **config.json**: アプリケーション設定
 - **cache/**: API応答キャッシュ
-- **downloads/**: ダウンロードしたPDF
+- **downloads/**: マルチフォーマットファイル
+  - **pdf/**: PDFファイル
+  - **latex/**: LaTeXソースファイル
+  - **abstract/**: Abstractテキストファイル
+  - **meta/**: メタデータ JSONファイル
 
 ## 外部サービス設計
 
@@ -192,6 +208,18 @@ class ArXivClient:
 
     def get_paper_details(self, paper_id: str) -> Paper:
         """論文詳細取得API呼び出し"""
+
+    def download_pdf(self, paper_id: str) -> bytes:
+        """PDF ダウンロード"""
+
+    def download_source(self, paper_id: str) -> bytes:
+        """LaTeX ソースダウンロード"""
+
+    def get_abstract_text(self, paper_id: str) -> str:
+        """Abstract テキスト取得"""
+
+    def get_metadata(self, paper_id: str) -> dict:
+        """メタデータ取得"""
 ```
 
 ## 例外処理
