@@ -566,22 +566,56 @@ class ArXivAPIClient:
         self.logger.info(f"Downloading source (latex): {arxiv_id}")
 
         url = f"https://arxiv.org/src/{arxiv_id}"
-        self._wait_for_rate_limit()
 
-        try:
-            if stream:
-                resp = self.session.get(url, timeout=self.timeout * 2, stream=True)
-                resp.raise_for_status()
-                self._update_request_time()
-                total = int(resp.headers.get("Content-Length", 0))
-                return resp.iter_content(8192), total
-            else:
-                resp = self.session.get(url, timeout=self.timeout * 2)
-                resp.raise_for_status()
-                self._update_request_time()
-                return bytes(resp.content)
-        except requests.exceptions.RequestException as e:
-            raise NetworkError(f"Failed to download source: {e}")
+        last_exception: Optional[Exception] = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                # レート制限を考慮
+                self._wait_for_rate_limit()
+
+                if stream:
+                    resp = self.session.get(url, timeout=self.timeout * 2, stream=True)
+                    # リクエスト時刻更新
+                    self._update_request_time()
+                    if resp.status_code == 429:
+                        retry_after = float(
+                            resp.headers.get("Retry-After", self.rate_limit_delay)
+                        )
+                        raise RateLimitError(retry_after)
+                    resp.raise_for_status()
+                    total = int(resp.headers.get("Content-Length", 0))
+                    return resp.iter_content(8192), total
+                else:
+                    resp = self.session.get(url, timeout=self.timeout * 2)
+                    # リクエスト時刻更新
+                    self._update_request_time()
+                    if resp.status_code == 429:
+                        retry_after = float(
+                            resp.headers.get("Retry-After", self.rate_limit_delay)
+                        )
+                        raise RateLimitError(retry_after)
+                    resp.raise_for_status()
+                    return bytes(resp.content)
+
+            except RateLimitError as e:
+                last_exception = e
+                wait_time = e.retry_after or self.rate_limit_delay
+                self.logger.info(f"Rate limited. Retrying in {wait_time:.2f}s...")
+                time.sleep(wait_time)
+                continue
+            except requests.exceptions.RequestException as e:
+                last_exception = e
+                if attempt < self.max_retries:
+                    wait_time = self.rate_limit_delay * (self.retry_backoff_factor**attempt)
+                    self.logger.info(
+                        f"Source download failed (attempt {attempt + 1}): {e}. Retrying in {wait_time:.2f}s"
+                    )
+                    time.sleep(wait_time)
+                    continue
+
+        raise NetworkError(
+            f"Failed to download source after {self.max_retries + 1} attempts: {last_exception}"
+        )
 
     def __del__(self) -> None:
         """デストラクタ - HTTPセッションを閉じる"""

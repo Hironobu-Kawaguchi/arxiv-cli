@@ -42,10 +42,9 @@ uv run python -c "from src.domain.models import Paper, Author, Bookmark; print('
 - API連携: ArXiv APIクライアント（レート制限・リトライ・パース）
 - アプリケーション層: Search/Bookmark/Download サービスとユースケース
 - CLI: `search`（著者/カテゴリ/日付/ページ）、`bookmark`（add/list/remove/tag/search/export）、`download`（pdf/run/batch）、`config`（list/set）
-- ダウンロード: PDF, Meta(json) の保存、上書き制御/サブディレクトリ対応
+- ダウンロード: PDF/LaTeX(.tar.gz)/Meta(json) の保存、上書き制御/サブディレクトリ対応、進捗表示（LaTeX）、履歴管理（JSON）
 
 今後の予定（Planned）
-- Download: LaTeX ソース対応、進捗バー表示、履歴管理
 - CLI改善: 詳細表示の拡張、整形出力、検索結果のページネーションUI強化
 - テスト: さらなる統合/E2Eテスト、パフォーマンステスト
 - ドキュメント: 利用例の拡充、トラブルシューティング
@@ -171,10 +170,11 @@ print(f"ブックマーク: {bookmark}")
 
 - 既定のダウンロードルート: `~/Downloads/arxiv`
 - サブディレクトリ（`download.create_subdirs = true` の場合）
-  - `pdf/` に PDF、`meta/` にメタデータJSON
+  - `pdf/` に PDF、`latex/` にソース（.tar.gz）、`meta/` にメタデータJSON
 - ファイル名: `{id}_{title}` をベースに安全化して保存（長いタイトルは一部切り詰め）
 - 上書き: `download.overwrite_existing` で制御（false なら既存を再利用）
 - 変更: `config list` で現状確認、`config set storage.download_dir "\"/path\""` で更新
+ - 履歴: `~/.arxiv-cli/download_history.json` にダウンロード履歴を保存（ID/形式/パス/時刻）
 
 ## CLI 基本使用
 
@@ -212,8 +212,9 @@ arxiv-cli bookmark list --tag "important"
 
 # ダウンロード
 arxiv-cli download pdf 2301.12345
-arxiv-cli download run 2301.12345 --format pdf --format meta
-arxiv-cli download batch --format pdf
+arxiv-cli download run 2301.12345                  # 既定: pdf, meta, latex
+arxiv-cli download run 2301.12345 -f pdf -f meta   # 明示指定
+arxiv-cli download batch                           # ブックマーク一括（既定: 全形式）
 ```
 
 ## 開発方針

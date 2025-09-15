@@ -54,7 +54,7 @@ def test_download_run_multi_formats(tmp_path: Path):
     with patch("src.cli.commands.download.ArXivAPIClient", FakeClient):
         r = runner.invoke(
             app,
-            ["download", "run", "2301.55555", "--format", "pdf", "--format", "meta", "--format", "latex"],
+            ["download", "run", "2301.55555"],
             env=env,
         )
         assert r.exit_code == 0

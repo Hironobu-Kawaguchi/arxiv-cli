@@ -132,13 +132,10 @@ arxiv-cli bookmark remove <paper_id>
 arxiv-cli bookmark tag <paper_id> <tag>
 
 # ダウンロード
-arxiv-cli download <paper_id>                    # 全フォーマットダウンロード
-arxiv-cli download <paper_id> --pdf             # PDF のみ
-arxiv-cli download <paper_id> --latex           # LaTeX ソースのみ
-arxiv-cli download run <paper_id> --format pdf --format meta  # 複数フォーマット
-arxiv-cli download <paper_id> --meta            # メタデータのみ
-arxiv-cli download <paper_id> --format pdf,latex # 複数フォーマット指定
-arxiv-cli download --list                       # ブックマーク一括ダウンロード
+arxiv-cli download pdf <paper_id>                                     # PDF のみ
+arxiv-cli download run <paper_id>                                     # 既定は pdf,meta,latex の全形式
+arxiv-cli download run <paper_id> --format pdf --format meta          # 明示指定
+arxiv-cli download batch                                              # ブックマーク一括（既定は全形式）
 
 # 設定
 arxiv-cli config set download_dir "/path/to/papers"
@@ -188,9 +185,10 @@ class Bookmark:
 - **cache/**: API応答キャッシュ
 - **downloads/**: マルチフォーマットファイル
   - **pdf/**: PDFファイル
-  - **latex/**: LaTeXソースファイル
+  - **latex/**: LaTeXソース（.tar.gz）
   - **meta/**: メタデータ JSONファイル
   - 備考: meta.summary は abstract と重複するため、abstract テキスト保存は仕様から削除
+  - **download_history.json**: ダウンロード履歴（ID/形式/パス/時刻）
 
 ## 外部サービス設計
 
@@ -212,10 +210,11 @@ class ArXivClient:
     def download_pdf(self, paper_id: str) -> bytes:
         """PDF ダウンロード"""
 
-    def download_source(self, paper_id: str) -> bytes:
+    def download_source(self, paper_id: str) -> bytes | tuple[Iterator[bytes], int]:
         """LaTeX ソースダウンロード"""
 
     # 備考: Abstract テキスト取得は行わない（meta の summary と重複）
+    # 備考: ダウンロードはPDF/LaTeXともにレート制限・リトライ・指数バックオフ対応
 
     def get_metadata(self, paper_id: str) -> dict:
         """メタデータ取得"""
