@@ -55,9 +55,31 @@ class DownloadService:
         if dest.exists() and not app_config.download.overwrite_existing:
             return dest
 
-        content = self.api.download_pdf(paper)
-        with open(dest, "wb") as f:
-            f.write(content)
+        # ストリーミングで保存（fallback: バイト一括）
+        try:
+            iterator, total = cast(
+                Tuple[Iterator[bytes], int], self.api.download_pdf_stream(paper)
+            )
+            show = self.config.get_config().display.show_progress and total > 0
+            if show:
+                with Progress() as progress:
+                    task = progress.add_task("Downloading PDF", total=total)
+                    with open(dest, "wb") as f:
+                        for chunk in iterator:
+                            if not chunk:
+                                continue
+                            f.write(chunk)
+                            progress.update(task, advance=len(chunk))
+            else:
+                with open(dest, "wb") as f:
+                    for chunk in iterator:
+                        if not chunk:
+                            continue
+                        f.write(chunk)
+        except Exception:
+            content = self.api.download_pdf(paper)
+            with open(dest, "wb") as f:
+                f.write(content)
         self.history.add(paper.id, "pdf", dest)
         return dest
 
@@ -181,11 +203,8 @@ class DownloadService:
                         target = target
                     return str(target).startswith(str(directory))
 
-                for member in tf.getmembers():
-                    member_path = extract_dir / member.name
-                    if not _is_within_directory(extract_dir, member_path):
-                        continue  # 不正なエントリはスキップ
-                tf.extractall(path=extract_dir)
+                # Python 3.12+: filter='data' で安全抽出
+                tf.extractall(path=extract_dir, filter="data")
         except tarfile.TarError:
             # 解凍失敗時もダウンロード自体は成功としてパス
             pass

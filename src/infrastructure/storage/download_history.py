@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, asdict
-from datetime import datetime
+from datetime import datetime, UTC
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -36,7 +36,7 @@ class DownloadHistoryManager:
             arxiv_id=arxiv_id,
             format=format,
             path=str(path),
-            timestamp=datetime.utcnow().isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
         )
         recs.append(asdict(record))
         self._storage.save({"records": recs})

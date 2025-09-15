@@ -556,6 +556,51 @@ class ArXivAPIClient:
         except requests.exceptions.RequestException as e:
             raise NetworkError(f"Failed to download PDF: {e}")
 
+    def download_pdf_stream(self, paper: Paper) -> Tuple[Iterator[bytes], int]:
+        """PDF をストリーミングでダウンロード（メモリ効率）
+
+        Returns:
+            (チャンクイテレータ, 総バイト数)
+        """
+        url = paper.pdf_url
+        last_exception: Optional[Exception] = None
+
+        for attempt in range(self.max_retries + 1):
+            try:
+                self._wait_for_rate_limit()
+                resp = self.session.get(url, timeout=self.timeout * 2, stream=True)
+                self._update_request_time()
+
+                if resp.status_code == 429:
+                    retry_after = float(
+                        resp.headers.get("Retry-After", self.rate_limit_delay)
+                    )
+                    raise RateLimitError(retry_after)
+
+                resp.raise_for_status()
+                total = int(resp.headers.get("Content-Length", 0))
+                return resp.iter_content(8192), total
+
+            except RateLimitError as e:
+                last_exception = e
+                wait_time = e.retry_after or self.rate_limit_delay
+                self.logger.info(f"Rate limited. Retrying in {wait_time:.2f}s...")
+                time.sleep(wait_time)
+            except requests.exceptions.RequestException as e:
+                last_exception = e
+                if attempt < self.max_retries:
+                    wait_time = self.rate_limit_delay * (self.retry_backoff_factor**attempt)
+                    self.logger.info(
+                        f"PDF stream failed (attempt {attempt + 1}): {e}. Retrying in {wait_time:.2f}s"
+                    )
+                    time.sleep(wait_time)
+                else:
+                    break
+
+        raise NetworkError(
+            f"Failed to stream PDF after {self.max_retries + 1} attempts: {last_exception}"
+        )
+
     def download_source(
         self, arxiv_id: str, stream: bool = False
     ) -> Union[bytes, Tuple[Iterator[bytes], int]]:
