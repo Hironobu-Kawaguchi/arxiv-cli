@@ -12,5 +12,5 @@ __all__ = [
     "PaperRepository",
     "BookmarkRepository",
     "RepositoryError",
-    "BookmarkRepositoryError"
+    "BookmarkRepositoryError",
 ]

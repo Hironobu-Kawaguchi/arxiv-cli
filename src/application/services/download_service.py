@@ -37,7 +37,9 @@ class DownloadService:
         base_dir = self.config.get_download_dir()
 
         # サブディレクトリ
-        target_dir = base_dir / "pdf" if app_config.download.create_subdirs else base_dir
+        target_dir = (
+            base_dir / "pdf" if app_config.download.create_subdirs else base_dir
+        )
         target_dir.mkdir(parents=True, exist_ok=True)
 
         # ファイル名
@@ -51,4 +53,3 @@ class DownloadService:
         with open(dest, "wb") as f:
             f.write(content)
         return dest
-

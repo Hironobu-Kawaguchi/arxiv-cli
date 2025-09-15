@@ -53,4 +53,3 @@ class SearchService:
             sort_by=sort_by,
             sort_order=sort_order,
         )
-

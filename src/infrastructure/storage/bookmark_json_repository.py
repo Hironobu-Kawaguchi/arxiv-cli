@@ -11,7 +11,7 @@ import json
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, TypedDict, cast
 
 from .json_storage import JsonStorage, StorageError
 from .config_storage import ConfigManager, get_config_manager
@@ -21,6 +21,10 @@ from ...domain.repositories.bookmark_repository import (
     BookmarkRepository,
     BookmarkRepositoryError,
 )
+
+
+class _BookmarksPayload(TypedDict):
+    bookmarks: List[Dict[str, Any]]
 
 
 class JsonBookmarkRepository(BookmarkRepository):
@@ -40,7 +44,7 @@ class JsonBookmarkRepository(BookmarkRepository):
 
     # 内部ユーティリティ -------------------------------------------------
     def _load_all(self) -> Dict[str, Bookmark]:
-        raw = self._storage.load(default={"bookmarks": []})
+        raw = cast(_BookmarksPayload, self._storage.load(default={"bookmarks": []}))
         try:
             items = raw.get("bookmarks", [])  # type: ignore[assignment]
         except AttributeError as e:
@@ -99,7 +103,9 @@ class JsonBookmarkRepository(BookmarkRepository):
         except BookmarkRepositoryError:
             raise
 
-    def search_by_tags(self, tags: List[str], match_all: bool = False) -> List[Bookmark]:
+    def search_by_tags(
+        self, tags: List[str], match_all: bool = False
+    ) -> List[Bookmark]:
         tag_set = {t.strip().lower() for t in tags if t and t.strip()}
         if not tag_set:
             return self.get_all_bookmarks()
@@ -127,7 +133,9 @@ class JsonBookmarkRepository(BookmarkRepository):
         return results
 
     def get_bookmarks_by_download_status(self, is_downloaded: bool) -> List[Bookmark]:
-        return [bm for bm in self.get_all_bookmarks() if bm.is_downloaded == is_downloaded]
+        return [
+            bm for bm in self.get_all_bookmarks() if bm.is_downloaded == is_downloaded
+        ]
 
     def get_all_tags(self) -> Set[str]:
         tags: Set[str] = set()
@@ -161,7 +169,9 @@ class JsonBookmarkRepository(BookmarkRepository):
         try:
             data = self._load_all()
             if bookmark.paper_id not in data:
-                raise BookmarkRepositoryError("存在しないブックマークの更新はできません")
+                raise BookmarkRepositoryError(
+                    "存在しないブックマークの更新はできません"
+                )
             data[bookmark.paper_id] = bookmark
             self._save_all(data)
         except StorageError as e:
@@ -177,8 +187,11 @@ class JsonBookmarkRepository(BookmarkRepository):
 
     def restore_bookmarks(self, backup_path: str) -> int:
         try:
-            backup = JsonStorage(Path(backup_path)).load(default={"bookmarks": []})
-            items = backup.get("bookmarks", [])  # type: ignore[assignment]
+            backup = cast(
+                _BookmarksPayload,
+                JsonStorage(Path(backup_path)).load(default={"bookmarks": []}),
+            )
+            items = backup.get("bookmarks", [])
             data: Dict[str, Bookmark] = {}
             for item in items:
                 bm = Bookmark.from_dict(item)

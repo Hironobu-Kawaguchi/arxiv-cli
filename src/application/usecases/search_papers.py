@@ -28,4 +28,3 @@ def execute_search(
         sort_by=sort_by,
         sort_order=sort_order,
     )
-

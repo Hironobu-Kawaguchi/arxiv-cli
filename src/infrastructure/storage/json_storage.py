@@ -62,7 +62,9 @@ class JsonStorage:
         except json.JSONDecodeError as e:
             raise StorageError(f"JSON デコードに失敗しました: {self.file_path}") from e
         except OSError as e:
-            raise StorageError(f"ファイル読み込みに失敗しました: {self.file_path}") from e
+            raise StorageError(
+                f"ファイル読み込みに失敗しました: {self.file_path}"
+            ) from e
 
     def save(self, data: Any) -> None:
         """
@@ -181,4 +183,3 @@ class FileCache:
                 except OSError:
                     continue
         return removed
-

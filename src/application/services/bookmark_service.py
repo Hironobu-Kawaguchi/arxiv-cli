@@ -58,7 +58,9 @@ class BookmarkService:
         self.repo.update_bookmark(bm)
 
     # Queries ---------------------------------------------------------------
-    def search_by_tags(self, tags: List[str], match_all: bool = False) -> List[Bookmark]:
+    def search_by_tags(
+        self, tags: List[str], match_all: bool = False
+    ) -> List[Bookmark]:
         return self.repo.search_by_tags(tags, match_all=match_all)
 
     def get_all_tags(self) -> Set[str]:
@@ -70,4 +72,3 @@ class BookmarkService:
         if bm is None:
             raise ValueError(f"ブックマークが見つかりません: {paper_id}")
         return bm
-

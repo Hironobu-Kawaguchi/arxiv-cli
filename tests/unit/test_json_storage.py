@@ -62,4 +62,3 @@ def test_file_cache_set_get_and_expire(temp_dir):
     cache.set("k2", 123)
     removed = cache.clear()
     assert removed >= 1
-

@@ -17,20 +17,38 @@ def make_repo(temp_dir: Path) -> JsonBookmarkRepository:
     cm = ConfigManager(config_dir=temp_dir)
     # ストレージパスをテスト用に上書き
     cm.load_config()
-    cm.update_config({
-        "storage": {
-            "bookmark_file": str((temp_dir / "bookmarks.json").as_posix())
-        }
-    })
+    cm.update_config(
+        {"storage": {"bookmark_file": str((temp_dir / "bookmarks.json").as_posix())}}
+    )
     return JsonBookmarkRepository(config_manager=cm)
 
 
 def sample_bookmarks() -> List[Bookmark]:
     now = datetime.now()
     return [
-        Bookmark(paper_id="2301.00001", tags={"ai", "nlp"}, rating=5, read_status="read", saved_date=now - timedelta(days=2), is_downloaded=True, download_formats={"pdf"}),
-        Bookmark(paper_id="2301.00002", tags={"ml"}, rating=3, read_status="reading", saved_date=now - timedelta(days=10)),
-        Bookmark(paper_id="2301.00003", tags={"ai"}, rating=None, read_status="unread", saved_date=now - timedelta(days=30)),
+        Bookmark(
+            paper_id="2301.00001",
+            tags={"ai", "nlp"},
+            rating=5,
+            read_status="read",
+            saved_date=now - timedelta(days=2),
+            is_downloaded=True,
+            download_formats={"pdf"},
+        ),
+        Bookmark(
+            paper_id="2301.00002",
+            tags={"ml"},
+            rating=3,
+            read_status="reading",
+            saved_date=now - timedelta(days=10),
+        ),
+        Bookmark(
+            paper_id="2301.00003",
+            tags={"ai"},
+            rating=None,
+            read_status="unread",
+            saved_date=now - timedelta(days=30),
+        ),
     ]
 
 
@@ -77,7 +95,7 @@ class TestJsonBookmarkRepository:
             repo.save_bookmark(bm)
 
         # タグ検索
-        ai_bms = repo.search_by_tags(["ai"]) 
+        ai_bms = repo.search_by_tags(["ai"])
         assert {b.paper_id for b in ai_bms} == {"2301.00001", "2301.00003"}
 
         # 読了状態
@@ -117,4 +135,3 @@ class TestJsonBookmarkRepository:
         restored = repo.restore_bookmarks(str(backup_path))
         assert restored == 3
         assert repo.get_bookmark_count() == 3
-

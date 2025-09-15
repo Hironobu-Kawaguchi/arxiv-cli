@@ -14,4 +14,3 @@ from ...domain.models.paper import Paper
 def download_pdf(paper: Paper, service: Optional[DownloadService] = None) -> Path:
     svc = service or DownloadService()
     return svc.download_pdf(paper)
-

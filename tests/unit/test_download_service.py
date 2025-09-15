@@ -38,10 +38,12 @@ def test_download_pdf_saves_file(temp_dir: Path):
     cm = ConfigManager(config_dir=temp_dir)
     cm.load_config()
     # 設定上書き: ダウンロードディレクトリを temp に
-    cm.update_config({
-        "storage": {"download_dir": str((temp_dir / "dl").as_posix())},
-        "download": {"create_subdirs": True, "overwrite_existing": True},
-    })
+    cm.update_config(
+        {
+            "storage": {"download_dir": str((temp_dir / "dl").as_posix())},
+            "download": {"create_subdirs": True, "overwrite_existing": True},
+        }
+    )
 
     svc = DownloadService(api_client=FakeClient(), config_manager=cm)
     paper = make_paper()
@@ -49,4 +51,3 @@ def test_download_pdf_saves_file(temp_dir: Path):
 
     assert path.exists()
     assert path.read_bytes().startswith(b"%PDF")
-

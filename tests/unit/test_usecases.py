@@ -54,9 +54,9 @@ def test_execute_search_delegates():
 def test_manage_bookmarks_usecases(temp_dir: Path):
     cm = ConfigManager(config_dir=temp_dir)
     cm.load_config()
-    cm.update_config({
-        "storage": {"bookmark_file": str((temp_dir / "bm.json").as_posix())}
-    })
+    cm.update_config(
+        {"storage": {"bookmark_file": str((temp_dir / "bm.json").as_posix())}}
+    )
     repo = JsonBookmarkRepository(config_manager=cm)
 
     add_bookmark("2301.22222", repo)
@@ -68,4 +68,3 @@ def test_download_pdf_usecase():
     p = make_paper()
     path = download_pdf(p, service=DummyDownload())
     assert str(path).endswith("test.pdf")
-

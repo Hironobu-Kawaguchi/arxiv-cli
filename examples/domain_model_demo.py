@@ -36,7 +36,9 @@ def main():
     # 4. 統合使用例のデモ
     demo_integrated_usage(console)
 
-    console.print(Panel.fit("✅ 全てのドメインモデルが正常に動作しています", style="bold green"))
+    console.print(
+        Panel.fit("✅ 全てのドメインモデルが正常に動作しています", style="bold green")
+    )
 
 
 def demo_author_model(console: Console):
@@ -46,10 +48,14 @@ def demo_author_model(console: Console):
     # 著者の作成
     authors = [
         Author(name="Geoffrey Hinton", affiliation="University of Toronto"),
-        Author(name="Yoshua Bengio", affiliation="University of Montreal",
-               email="bengio@iro.umontreal.ca", orcid="0000-0002-3863-8693"),
+        Author(
+            name="Yoshua Bengio",
+            affiliation="University of Montreal",
+            email="bengio@iro.umontreal.ca",
+            orcid="0000-0002-3863-8693",
+        ),
         Author(name="Yann LeCun", affiliation="NYU & Meta"),
-        Author(name="Andrew Ng")  # 所属なし
+        Author(name="Andrew Ng"),  # 所属なし
     ]
 
     # 著者情報の表示
@@ -65,7 +71,7 @@ def demo_author_model(console: Console):
             author.name,
             author.affiliation or "未設定",
             author.get_short_name(),
-            contact
+            contact,
         )
 
     console.print(table)
@@ -79,7 +85,7 @@ def demo_paper_model(console: Console):
     authors = [
         Author(name="Vaswani, Ashish"),
         Author(name="Shazeer, Noam"),
-        Author(name="Parmar, Niki")
+        Author(name="Parmar, Niki"),
     ]
 
     paper = Paper(
@@ -87,8 +93,8 @@ def demo_paper_model(console: Console):
         title="Attention Is All You Need",
         authors=authors,
         summary="The dominant sequence transduction models are based on complex recurrent or "
-                "convolutional neural networks that include an encoder and a decoder. The best "
-                "performing models also connect the encoder and decoder through an attention mechanism.",
+        "convolutional neural networks that include an encoder and a decoder. The best "
+        "performing models also connect the encoder and decoder through an attention mechanism.",
         published_date=datetime(2017, 6, 12),
         updated_date=datetime(2017, 6, 12),
         categories=["cs.CL", "cs.AI", "cs.LG"],
@@ -96,7 +102,7 @@ def demo_paper_model(console: Console):
         abs_url="https://arxiv.org/abs/1706.03762",
         source_url="https://arxiv.org/src/1706.03762",
         doi="10.48550/arXiv.1706.03762",
-        comments="15 pages, 5 figures"
+        comments="15 pages, 5 figures",
     )
 
     # 論文情報の表示
@@ -106,8 +112,12 @@ def demo_paper_model(console: Console):
     console.print(f"[bold]カテゴリ:[/bold] {', '.join(paper.categories)}")
     console.print(f"[bold]公開日:[/bold] {paper.get_formatted_date()}")
     console.print(f"[bold]主要カテゴリ:[/bold] {paper.get_primary_category()}")
-    console.print(f"[bold]ソースファイル:[/bold] {'あり' if paper.has_source_files() else 'なし'}")
-    console.print(f"[bold]ジャーナル掲載:[/bold] {'あり' if paper.is_published_in_journal() else 'なし'}")
+    console.print(
+        f"[bold]ソースファイル:[/bold] {'あり' if paper.has_source_files() else 'なし'}"
+    )
+    console.print(
+        f"[bold]ジャーナル掲載:[/bold] {'あり' if paper.is_published_in_journal() else 'なし'}"
+    )
     console.print(f"[bold]ArXiv URL:[/bold] {paper.get_arxiv_url()}")
     console.print(f"[bold]PDFファイル名:[/bold] {paper.get_pdf_filename()}")
 
@@ -121,8 +131,7 @@ def demo_bookmark_model(console: Console):
 
     # ブックマークの作成と操作
     bookmark = Bookmark(
-        paper_id="1706.03762",
-        saved_date=datetime.now() - timedelta(days=7)
+        paper_id="1706.03762", saved_date=datetime.now() - timedelta(days=7)
     )
 
     # タグの追加
@@ -152,7 +161,9 @@ def demo_bookmark_model(console: Console):
     info_table.add_row("評価", f"{bookmark.rating}/5" if bookmark.rating else "未評価")
     info_table.add_row("読了状況", bookmark.read_status)
     info_table.add_row("メモ", bookmark.notes)
-    info_table.add_row("ダウンロード済み", "はい" if bookmark.is_downloaded else "いいえ")
+    info_table.add_row(
+        "ダウンロード済み", "はい" if bookmark.is_downloaded else "いいえ"
+    )
     info_table.add_row("フォーマット", ", ".join(bookmark.get_download_formats_list()))
     info_table.add_row("保存からの日数", f"{bookmark.get_days_since_saved()}日")
     info_table.add_row("最近保存", "はい" if bookmark.is_recently_saved() else "いいえ")
@@ -166,17 +177,45 @@ def demo_integrated_usage(console: Console):
 
     # 複数の論文とブックマークを管理する例
     papers_data = [
-        ("2017.01", "1706.03762", "Attention Is All You Need", ["Vaswani", "Shazeer"], ["transformer", "nlp"], 5),
-        ("2018.10", "1810.04805", "BERT: Pre-training of Deep Bidirectional Transformers", ["Devlin", "Chang"], ["bert", "language-model"], 5),
-        ("2019.02", "1902.02671", "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context", ["Dai", "Yang"], ["transformer", "language-model"], 4),
-        ("2020.05", "2005.14165", "GPT-3: Language Models are Few-Shot Learners", ["Brown", "Mann"], ["gpt", "language-model"], 5)
+        (
+            "2017.01",
+            "1706.03762",
+            "Attention Is All You Need",
+            ["Vaswani", "Shazeer"],
+            ["transformer", "nlp"],
+            5,
+        ),
+        (
+            "2018.10",
+            "1810.04805",
+            "BERT: Pre-training of Deep Bidirectional Transformers",
+            ["Devlin", "Chang"],
+            ["bert", "language-model"],
+            5,
+        ),
+        (
+            "2019.02",
+            "1902.02671",
+            "Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context",
+            ["Dai", "Yang"],
+            ["transformer", "language-model"],
+            4,
+        ),
+        (
+            "2020.05",
+            "2005.14165",
+            "GPT-3: Language Models are Few-Shot Learners",
+            ["Brown", "Mann"],
+            ["gpt", "language-model"],
+            5,
+        ),
     ]
 
     bookmarks = []
 
     for date_str, paper_id, title, author_names, tags, rating in papers_data:
         # 日付の解析
-        year, month = map(int, date_str.split('.'))
+        year, month = map(int, date_str.split("."))
         date = datetime(2000 + year, month, 1)
 
         # 著者の作成
@@ -190,7 +229,7 @@ def demo_integrated_usage(console: Console):
             summary=f"Sample summary for {title}",
             published_date=date,
             updated_date=date,
-            categories=["cs.CL", "cs.AI"]
+            categories=["cs.CL", "cs.AI"],
         )
 
         # ブックマークの作成
@@ -216,7 +255,7 @@ def demo_integrated_usage(console: Console):
             paper.get_authors_string(max_authors=2),
             ", ".join(bookmark.get_tags_list()[:3]),
             f"{bookmark.rating}/5",
-            "✅ 完了" if bookmark.read_status == "read" else "📖 読書中"
+            "✅ 完了" if bookmark.read_status == "read" else "📖 読書中",
         )
 
     console.print(integrated_table)
@@ -224,7 +263,8 @@ def demo_integrated_usage(console: Console):
     # フィルタリング例
     console.print("\n[bold cyan]タグフィルタリング例:[/bold cyan]")
     language_model_papers = [
-        (paper, bookmark) for paper, bookmark in bookmarks
+        (paper, bookmark)
+        for paper, bookmark in bookmarks
         if bookmark.matches_tag_filter(["language-model"])
     ]
 
@@ -251,7 +291,9 @@ def demo_json_serialization(console: Console):
     # JSON から復元
     restored_bookmark = Bookmark.from_dict(json_data)
     console.print(f"\n復元されたブックマーク: {restored_bookmark}")
-    console.print(f"同一性チェック: {'✅ 成功' if restored_bookmark.paper_id == bookmark.paper_id else '❌ 失敗'}")
+    console.print(
+        f"同一性チェック: {'✅ 成功' if restored_bookmark.paper_id == bookmark.paper_id else '❌ 失敗'}"
+    )
 
 
 if __name__ == "__main__":

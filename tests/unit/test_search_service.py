@@ -40,4 +40,3 @@ def test_search_service_basic():
     res = service.search("machine learning", max_results=5)
     assert len(res) == 1
     assert res[0].id == "2301.12345"
-
