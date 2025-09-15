@@ -162,6 +162,12 @@ print(f"ブックマーク: {bookmark}")
 }
 ```
 
+## データ保存
+
+- ブックマークは `~/.arxiv-cli/bookmarks.json` に JSON 形式で保存されます。
+- API 応答等のキャッシュは `~/.arxiv-cli/cache/` に保存され、有効期限で自動的にパージ可能です。
+- これらのパスは設定ファイル（storage セクション）で変更できます。テストや一時利用では `ConfigManager(config_dir=...)` で分離可能です。
+
 ## 将来の使用方法（予定）
 
 ```bash
