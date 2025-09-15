@@ -10,6 +10,7 @@ from ...infrastructure.storage.bookmark_json_repository import JsonBookmarkRepos
 from ...infrastructure.storage.config_storage import get_config_manager
 from ...domain.models.paper import Paper
 from ..utils.formatter import print_info
+from ..utils.errors import friendly_errors
 from ...infrastructure.storage.download_history import DownloadHistoryManager
 
 
@@ -17,11 +18,13 @@ app = typer.Typer()
 
 
 @app.command("pdf")
+@friendly_errors
 def pdf(paper_id: str) -> None:
     """指定 ID の論文 PDF をダウンロードする"""
     api = ArXivAPIClient()
     paper: Paper | None = api.get_paper_by_id(paper_id)
     if paper is None:
+        typer.echo(f"Paper not found: {paper_id}")
         raise typer.Exit(code=2)
     svc = DownloadService(api_client=api)
     path = svc.download_pdf(paper)
@@ -29,6 +32,7 @@ def pdf(paper_id: str) -> None:
 
 
 @app.command("run")
+@friendly_errors
 def run(
     paper_id: str,
     format: List[str] = typer.Option(  # noqa: A002 - format is CLI option name
@@ -39,6 +43,7 @@ def run(
     api = ArXivAPIClient()
     paper: Paper | None = api.get_paper_by_id(paper_id)
     if paper is None:
+        typer.echo(f"Paper not found: {paper_id}")
         raise typer.Exit(code=2)
     svc = DownloadService(api_client=api)
     results = svc.download_formats(paper, formats=format)
@@ -47,6 +52,7 @@ def run(
 
 
 @app.command("batch")
+@friendly_errors
 def batch(
     format: List[str] = typer.Option(
         ["pdf", "meta", "latex"], "--format", "-f", help="フォーマット (pdf/meta/latex)"
@@ -70,6 +76,7 @@ history_app = typer.Typer(help="ダウンロード履歴を表示する")
 
 
 @history_app.command("list")
+@friendly_errors
 def history_list(limit: int = typer.Option(0, "--limit", help="表示件数（0で全件）")) -> None:
     mgr = DownloadHistoryManager(config_manager=get_config_manager())
     items = mgr.list()

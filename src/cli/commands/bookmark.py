@@ -9,6 +9,7 @@ from ...infrastructure.storage.bookmark_json_repository import JsonBookmarkRepos
 from ...infrastructure.storage.config_storage import get_config_manager
 from ...application.services.bookmark_service import BookmarkService
 from ..utils.formatter import print_bookmarks
+from ..utils.errors import friendly_errors
 
 
 app = typer.Typer()
@@ -20,6 +21,7 @@ def _service() -> BookmarkService:
 
 
 @app.command()
+@friendly_errors
 def add(paper_id: str, tag: Optional[str] = typer.Option(None, "--tag")) -> None:
     """ブックマークを追加する"""
     svc = _service()
@@ -31,6 +33,7 @@ def add(paper_id: str, tag: Optional[str] = typer.Option(None, "--tag")) -> None
 
 
 @app.command()
+@friendly_errors
 def list() -> None:  # noqa: A003 - command name
     """ブックマークを一覧表示する"""
     svc = _service()
@@ -38,6 +41,7 @@ def list() -> None:  # noqa: A003 - command name
 
 
 @app.command()
+@friendly_errors
 def remove(paper_id: str) -> None:
     """ブックマークを削除する"""
     svc = _service()
@@ -52,6 +56,7 @@ tag_app = typer.Typer(help="タグ操作")
 
 
 @tag_app.command("add")
+@friendly_errors
 def tag_add(paper_id: str, tag: str) -> None:
     svc = _service()
     changed = svc.add_tag(paper_id, tag)
@@ -59,6 +64,7 @@ def tag_add(paper_id: str, tag: str) -> None:
 
 
 @tag_app.command("remove")
+@friendly_errors
 def tag_remove(paper_id: str, tag: str) -> None:
     svc = _service()
     changed = svc.remove_tag(paper_id, tag)
@@ -70,6 +76,7 @@ app.add_typer(tag_app, name="tag")
 
 # Search subcommand ----------------------------------------------------------
 @app.command("search")
+@friendly_errors
 def search(
     tag: List[str] = typer.Option(
         [], "--tag", "-t", help="タグでフィルタ（複数指定可）"
@@ -103,6 +110,7 @@ def search(
 
 # Export ---------------------------------------------------------------------
 @app.command("export")
+@friendly_errors
 def export(out: Path = typer.Option(..., "--out", help="出力JSONパス")) -> None:
     """全ブックマークを JSON にエクスポートする"""
     svc = _service()

@@ -14,7 +14,8 @@ from typing import Optional
 
 import typer
 
-from ..infrastructure.storage.config_storage import init_config_manager
+from ..infrastructure.storage.config_storage import init_config_manager, get_config_manager
+from ..infrastructure.logging.logger import get_logger
 from .commands.search import app as search_app
 from .commands.bookmark import app as bookmark_app
 from .commands.download import app as download_app
@@ -29,6 +30,12 @@ def _init(_: Optional[bool] = typer.Option(None, help="内部初期化用")) -> 
     config_dir = os.environ.get("ARXIV_CLI_CONFIG_DIR")
     if config_dir:
         init_config_manager(Path(config_dir))
+    # ログレベルを設定から反映
+    try:
+        cfg = get_config_manager().get_config()
+        get_logger().set_log_level(cfg.log_level)
+    except Exception:
+        pass
 
 
 app.add_typer(search_app, name="search", help="論文を検索する")

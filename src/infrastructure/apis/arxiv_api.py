@@ -482,6 +482,7 @@ class ArXivAPIClient:
         self.logger.info(
             f"Searching papers: query='{query}', start={start}, max_results={max_results}"
         )
+        t0 = time.perf_counter()
 
         # URLを構築
         url = self._build_query_url(params)
@@ -492,7 +493,10 @@ class ArXivAPIClient:
         # レスポンス解析
         papers = self._parse_xml_response(response.text)
 
-        self.logger.info(f"Search completed: found {len(papers)} papers")
+        elapsed = (time.perf_counter() - t0) * 1000
+        self.logger.info(
+            f"Search completed: found {len(papers)} papers in {elapsed:.1f} ms"
+        )
         return papers
 
     def get_paper_by_id(self, arxiv_id: str) -> Optional[Paper]:

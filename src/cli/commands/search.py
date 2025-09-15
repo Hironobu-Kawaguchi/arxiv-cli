@@ -8,6 +8,7 @@ from ...application.services.search_service import SearchService
 from ...infrastructure.apis.arxiv_api import SortDirection, SortOrder
 from ..utils.formatter import print_papers
 from ..utils.validator import validate_date
+from ..utils.errors import friendly_errors
 
 
 app = typer.Typer()
@@ -44,6 +45,7 @@ def build_query(
 
 
 @app.command("run")
+@friendly_errors
 def search(
     query: Optional[str] = typer.Argument(None, help="テキスト検索クエリ"),
     author: Optional[str] = typer.Option(None, "--author", "-a", help="著者名フィルタ"),
