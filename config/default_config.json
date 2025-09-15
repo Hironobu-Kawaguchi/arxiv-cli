@@ -1,0 +1,28 @@
+{
+  "api": {
+    "base_url": "http://export.arxiv.org/api/query",
+    "timeout": 30,
+    "rate_limit_delay": 3.0,
+    "max_retries": 3
+  },
+  "storage": {
+    "bookmark_file": "~/.arxiv-cli/bookmarks.json",
+    "config_file": "~/.arxiv-cli/config.json",
+    "download_dir": "~/Downloads/arxiv",
+    "cache_dir": "~/.arxiv-cli/cache"
+  },
+  "display": {
+    "max_results": 10,
+    "date_format": "%Y-%m-%d",
+    "truncate_summary": 200,
+    "show_progress": true
+  },
+  "download": {
+    "default_formats": ["pdf"],
+    "create_subdirs": true,
+    "overwrite_existing": false,
+    "filename_template": "{id}_{title}"
+  },
+  "log_level": "INFO",
+  "debug": false
+}
