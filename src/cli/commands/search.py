@@ -7,15 +7,56 @@ import typer
 from ...application.services.search_service import SearchService
 from ...infrastructure.apis.arxiv_api import SortDirection, SortOrder
 from ..utils.formatter import print_papers
+from ..utils.validator import validate_date
 
 
 app = typer.Typer()
 
 
+def build_query(
+    query: Optional[str],
+    author: Optional[str],
+    category: Optional[str],
+    from_date: Optional[str],
+    to_date: Optional[str],
+) -> str:
+    parts = []
+    if query:
+        parts.append(query)
+    if author:
+        parts.append(f"au:{author}")
+    if category:
+        parts.append(f"cat:{category}")
+    # arXiv は日付範囲フィルタに submittedDate を利用できる
+    if from_date or to_date:
+        # YYYYMMDD の形に変換
+        def to_yyyymmdd(s: Optional[str]) -> Optional[str]:
+            if not s:
+                return None
+            d = validate_date(s)
+            return d.strftime("%Y%m%d")
+
+        start = to_yyyymmdd(from_date) or "19000101"
+        end = to_yyyymmdd(to_date) or "29991231"
+        parts.append(f"submittedDate:[{start}000000 TO {end}235959]")
+
+    return " ".join(parts) if parts else "all:electron"
+
+
 @app.command("run")
 def search(
-    query: str = typer.Argument(..., help="検索クエリ (例: 'machine learning')"),
-    max_results: Optional[int] = typer.Option(None, "--max-results", help="最大件数"),
+    query: Optional[str] = typer.Argument(None, help="テキスト検索クエリ"),
+    author: Optional[str] = typer.Option(None, "--author", "-a", help="著者名フィルタ"),
+    category: Optional[str] = typer.Option(
+        None, "--category", "-c", help="カテゴリ (例: cs.AI)"
+    ),
+    from_: Optional[str] = typer.Option(None, "--from", help="開始日 (YYYY-MM-DD)"),
+    to: Optional[str] = typer.Option(None, "--to", help="終了日 (YYYY-MM-DD)"),
+    page: int = typer.Option(1, "--page", min=1, help="ページ番号 (1始まり)"),
+    page_size: int = typer.Option(
+        10, "--page-size", min=1, max=100, help="ページサイズ"
+    ),
+    details: bool = typer.Option(False, "--details", help="詳細表示する"),
     sort_by: SortOrder = typer.Option(
         SortOrder.RELEVANCE, case_sensitive=False, help="ソートキー"
     ),
@@ -23,9 +64,17 @@ def search(
         SortDirection.DESCENDING, case_sensitive=False, help="ソート順"
     ),
 ) -> None:
-    """論文を検索して一覧表示する"""
+    """論文を検索して一覧表示する（著者/カテゴリ/日付範囲/ページ対応）"""
     svc = SearchService()
+    q = build_query(query, author, category, from_, to)
+    start = (page - 1) * page_size
     papers = svc.search(
-        query=query, max_results=max_results, sort_by=sort_by, sort_order=sort_order
+        query=q,
+        start=start,
+        max_results=page_size,
+        sort_by=sort_by,
+        sort_order=sort_order,
     )
-    print_papers(papers)
+    (
+        print_papers(papers) if not details else print_papers(papers)
+    )  # formatterが簡易のため同一

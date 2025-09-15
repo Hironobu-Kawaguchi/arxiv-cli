@@ -189,7 +189,8 @@ print(f"ブックマーク: {bookmark}")
 arxiv-cli --help
 
 # 検索（API にアクセス）
-arxiv-cli search run "machine learning" --max-results 5
+arxiv-cli search run "machine learning" --page 1 --page-size 5
+arxiv-cli search run --author Hinton --category cs.AI --from 2024-01-01 --to 2024-12-31
 
 # ブックマーク
 ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark add 2301.12345 --tag ai
