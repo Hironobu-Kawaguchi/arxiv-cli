@@ -7,6 +7,7 @@ import typer
 from ...application.services.search_service import SearchService
 from ...infrastructure.apis.arxiv_api import SortDirection, SortOrder
 from ..utils.formatter import print_papers
+from ..utils.formatter import print_paper_details, paper_to_dict
 from ..utils.validator import validate_date
 from ..utils.errors import friendly_errors
 
@@ -62,6 +63,8 @@ def search(
     columns: Optional[str] = typer.Option(None, "--columns", help="表示列（カンマ区切り）"),
     plain: bool = typer.Option(False, "--plain", help="プレーン出力（色/罫線なし）"),
     no_truncate: bool = typer.Option(False, "--no-truncate", help="省略しない"),
+    json_: bool = typer.Option(False, "--json", help="JSON で出力する"),
+    ndjson: bool = typer.Option(False, "--ndjson", help="改行区切りJSONで出力する"),
     sort_by: SortOrder = typer.Option(
         SortOrder.RELEVANCE, case_sensitive=False, help="ソートキー"
     ),
@@ -80,5 +83,22 @@ def search(
         sort_by=sort_by,
         sort_order=sort_order,
     )
+    # JSON系が優先
+    if json_ or ndjson:
+        import json as _json
+
+        items = [paper_to_dict(p) for p in papers]
+        if json_:
+            typer.echo(_json.dumps(items, ensure_ascii=False))
+            return
+        for obj in items:
+            typer.echo(_json.dumps(obj, ensure_ascii=False))
+        return
+
+    if details:
+        for p in papers:
+            print_paper_details(p, plain=plain, no_truncate=no_truncate)
+        return
+
     cols = [c.strip() for c in columns.split(",")] if columns else None
     print_papers(papers, columns=cols, plain=plain, no_truncate=no_truncate)

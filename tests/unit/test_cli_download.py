@@ -52,11 +52,8 @@ def test_download_run_multi_formats(tmp_path: Path):
             return b"fake-tar"
 
     with patch("src.cli.commands.download.ArXivAPIClient", FakeClient):
-        r = runner.invoke(
-            app,
-            ["download", "run", "2301.55555"],
-            env=env,
-        )
+        r = runner.invoke(app, ["download", "run", "2301.55555"], env=env)
         assert r.exit_code == 0
-        # 簡易確認: 出力に各フォーマット名が含まれる
-        assert "pdf:" in r.stdout and "meta:" in r.stdout and "latex:" in r.stdout
+        # 簡易確認: 出力に各フォーマット名が含まれる（表形式対応）
+        out = r.stdout
+        assert "pdf" in out and "meta" in out and "latex" in out

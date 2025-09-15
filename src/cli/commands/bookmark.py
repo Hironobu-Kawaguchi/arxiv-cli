@@ -8,7 +8,7 @@ import typer
 from ...infrastructure.storage.bookmark_json_repository import JsonBookmarkRepository
 from ...infrastructure.storage.config_storage import get_config_manager
 from ...application.services.bookmark_service import BookmarkService
-from ..utils.formatter import print_bookmarks
+from ..utils.formatter import print_bookmarks, bookmark_to_dict
 from ..utils.errors import friendly_errors
 
 
@@ -38,11 +38,25 @@ def list(  # noqa: A003 - command name
     columns: Optional[str] = typer.Option(None, "--columns", help="表示列（カンマ区切り）"),
     plain: bool = typer.Option(False, "--plain", help="プレーン出力（色/罫線なし）"),
     no_truncate: bool = typer.Option(False, "--no-truncate", help="省略しない"),
+    json_: bool = typer.Option(False, "--json", help="JSON で出力する"),
+    ndjson: bool = typer.Option(False, "--ndjson", help="改行区切りJSONで出力する"),
 ) -> None:
     """ブックマークを一覧表示する"""
     svc = _service()
+    items = svc.list_bookmarks()
+    if json_ or ndjson:
+        import json as _json
+
+        data = [bookmark_to_dict(b) for b in items]
+        if json_:
+            typer.echo(_json.dumps(data, ensure_ascii=False))
+            return
+        for obj in data:
+            typer.echo(_json.dumps(obj, ensure_ascii=False))
+        return
+
     cols = [c.strip() for c in columns.split(",")] if columns else None
-    print_bookmarks(svc.list_bookmarks(), columns=cols, plain=plain, no_truncate=no_truncate)
+    print_bookmarks(items, columns=cols, plain=plain, no_truncate=no_truncate)
 
 
 @app.command()
