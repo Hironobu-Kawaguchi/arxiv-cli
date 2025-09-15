@@ -197,6 +197,17 @@ ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark export --out /tmp/acli/export.
 
 # 設定表示
 arxiv-cli config list
+arxiv-cli config path
+
+# 設定の初期化/リセット/検証
+arxiv-cli config init                      # 既定ディレクトリに初期化
+arxiv-cli config init --dir /tmp/acli-cfg  # 任意ディレクトリに初期化
+arxiv-cli config reset                     # 既定に戻す
+arxiv-cli config validate                  # バリデーション
+
+# 設定の更新
+arxiv-cli config set api.timeout 45
+arxiv-cli config set display.max_results 20
 ```
 
 ## 将来の使用方法（予定）
