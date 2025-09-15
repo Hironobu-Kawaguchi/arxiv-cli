@@ -135,7 +135,7 @@ arxiv-cli bookmark tag <paper_id> <tag>
 arxiv-cli download <paper_id>                    # 全フォーマットダウンロード
 arxiv-cli download <paper_id> --pdf             # PDF のみ
 arxiv-cli download <paper_id> --latex           # LaTeX ソースのみ
-arxiv-cli download <paper_id> --abstract        # Abstract のみ
+arxiv-cli download run <paper_id> --format pdf --format meta  # 複数フォーマット
 arxiv-cli download <paper_id> --meta            # メタデータのみ
 arxiv-cli download <paper_id> --format pdf,latex # 複数フォーマット指定
 arxiv-cli download --list                       # ブックマーク一括ダウンロード
@@ -165,7 +165,7 @@ class Paper:
     updated_date: datetime     # 更新日
     categories: List[str]      # カテゴリリスト
     pdf_url: str              # PDF URL
-    abs_url: str              # Abstract URL
+    abs_url: str              # Abstract URL（表示用リンク。テキスト保存は非対応）
     source_url: Optional[str]  # LaTeXソースURL
     doi: Optional[str]         # DOI
     journal_ref: Optional[str] # 雑誌参照
@@ -189,8 +189,8 @@ class Bookmark:
 - **downloads/**: マルチフォーマットファイル
   - **pdf/**: PDFファイル
   - **latex/**: LaTeXソースファイル
-  - **abstract/**: Abstractテキストファイル
   - **meta/**: メタデータ JSONファイル
+  - 備考: meta.summary は abstract と重複するため、abstract テキスト保存は仕様から削除
 
 ## 外部サービス設計
 
@@ -215,8 +215,7 @@ class ArXivClient:
     def download_source(self, paper_id: str) -> bytes:
         """LaTeX ソースダウンロード"""
 
-    def get_abstract_text(self, paper_id: str) -> str:
-        """Abstract テキスト取得"""
+    # 備考: Abstract テキスト取得は行わない（meta の summary と重複）
 
     def get_metadata(self, paper_id: str) -> dict:
         """メタデータ取得"""

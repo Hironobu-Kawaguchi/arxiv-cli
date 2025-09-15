@@ -61,8 +61,8 @@ class Bookmark:
         # タグの正規化（空文字列や空白のみのタグを除去）
         self.tags = {tag.strip() for tag in self.tags if tag.strip()}
 
-        # ダウンロードフォーマットの正規化
-        valid_formats = {"pdf", "latex", "abstract", "meta"}
+        # ダウンロードフォーマットの正規化（abstract は仕様から削除）
+        valid_formats = {"pdf", "latex", "meta"}
         invalid_formats = self.download_formats - valid_formats
         if invalid_formats:
             raise ValueError(f"無効なダウンロードフォーマット: {invalid_formats}")
@@ -126,12 +126,12 @@ class Bookmark:
         ダウンロード済みフォーマットを追加する
 
         Args:
-            format_type: フォーマット種別（pdf, latex, abstract, meta）
+            format_type: フォーマット種別（pdf, latex, meta）
 
         Raises:
             ValueError: 無効なフォーマットの場合
         """
-        valid_formats = {"pdf", "latex", "abstract", "meta"}
+        valid_formats = {"pdf", "latex", "meta"}
         if format_type not in valid_formats:
             raise ValueError(f"無効なフォーマット: {format_type}")
 

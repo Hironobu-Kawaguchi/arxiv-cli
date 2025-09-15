@@ -31,7 +31,7 @@ def pdf(paper_id: str) -> None:
 def run(
     paper_id: str,
     format: List[str] = typer.Option(  # noqa: A002 - format is CLI option name
-        ["pdf"], "--format", "-f", help="ダウンロードフォーマット（複数指定可）"
+        ["pdf"], "--format", "-f", help="ダウンロードフォーマット（pdf/meta、複数指定可）"
     ),
 ) -> None:
     """指定 ID の論文を複数フォーマットでダウンロードする"""

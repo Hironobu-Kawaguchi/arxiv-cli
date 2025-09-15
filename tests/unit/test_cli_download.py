@@ -52,12 +52,10 @@ def test_download_run_multi_formats(tmp_path: Path):
                 "--format",
                 "pdf",
                 "--format",
-                "abstract",
-                "--format",
                 "meta",
             ],
             env=env,
         )
         assert r.exit_code == 0
         # 簡易確認: 出力に各フォーマット名が含まれる
-        assert "pdf:" in r.stdout and "abstract:" in r.stdout and "meta:" in r.stdout
+        assert "pdf:" in r.stdout and "meta:" in r.stdout

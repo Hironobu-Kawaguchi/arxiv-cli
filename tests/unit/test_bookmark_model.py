@@ -244,11 +244,11 @@ class TestBookmark:
     def test_get_download_formats_list(self):
         """ソートされたダウンロードフォーマットリストの取得が正しく動作することを確認"""
         bookmark = Bookmark(
-            paper_id="2301.12345", download_formats={"pdf", "abstract", "latex", "meta"}
+            paper_id="2301.12345", download_formats={"pdf", "latex", "meta"}
         )
         formats_list = bookmark.get_download_formats_list()
 
-        assert formats_list == ["abstract", "latex", "meta", "pdf"]
+        assert formats_list == ["latex", "meta", "pdf"]
 
     def test_get_days_since_saved(self):
         """保存からの経過日数計算が正しく動作することを確認"""

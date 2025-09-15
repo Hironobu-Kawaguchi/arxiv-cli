@@ -9,7 +9,7 @@ ArXiv CLIは、ArXiv論文データベースを効率的に検索・管理でき
 ### 主な機能
 
 - **論文検索**: キーワード、著者名、カテゴリによる柔軟な論文検索
-- **マルチフォーマット対応**: PDF、LaTeX、Abstract等の複数形式対応
+- **マルチフォーマット対応**: PDF、LaTeX（予定）、Meta情報
 - **ブックマーク管理**: 興味のある論文をローカルに保存・管理
 - **タグ機能**: 論文の分類・整理
 - **設定管理**: ユーザー設定のカスタマイズ
@@ -42,7 +42,7 @@ uv run python -c "from src.domain.models import Paper, Author, Bookmark; print('
 - API連携: ArXiv APIクライアント（レート制限・リトライ・パース）
 - アプリケーション層: Search/Bookmark/Download サービスとユースケース
 - CLI: `search`（著者/カテゴリ/日付/ページ）、`bookmark`（add/list/remove/tag/search/export）、`download`（pdf/run/batch）、`config`（list/set）
-- ダウンロード: PDF, Abstract(txt), Meta(json) の保存、上書き制御/サブディレクトリ対応
+- ダウンロード: PDF, Meta(json) の保存、上書き制御/サブディレクトリ対応
 
 今後の予定（Planned）
 - Download: LaTeX ソース対応、進捗バー表示、履歴管理
@@ -171,7 +171,7 @@ print(f"ブックマーク: {bookmark}")
 
 - 既定のダウンロードルート: `~/Downloads/arxiv`
 - サブディレクトリ（`download.create_subdirs = true` の場合）
-  - `pdf/` に PDF、`abstract/` にテキスト、`meta/` にメタデータJSON
+  - `pdf/` に PDF、`meta/` にメタデータJSON
 - ファイル名: `{id}_{title}` をベースに安全化して保存（長いタイトルは一部切り詰め）
 - 上書き: `download.overwrite_existing` で制御（false なら既存を再利用）
 - 変更: `config list` で現状確認、`config set storage.download_dir "\"/path\""` で更新
@@ -212,7 +212,7 @@ arxiv-cli bookmark list --tag "important"
 
 # ダウンロード
 arxiv-cli download pdf 2301.12345
-arxiv-cli download run 2301.12345 --format pdf --format abstract --format meta
+arxiv-cli download run 2301.12345 --format pdf --format meta
 arxiv-cli download batch --format pdf
 ```
 

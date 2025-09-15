@@ -2,7 +2,7 @@
 ダウンロードサービス
 
 論文ファイルのダウンロード/保存を行うアプリケーションサービス。
-対応フォーマット: pdf, abstract(テキスト), meta(JSON)。
+対応フォーマット: pdf, meta(JSON)。
 設定（保存先/上書き/サブディレクトリ/テンプレート）に従う。
 """
 
@@ -71,8 +71,6 @@ class DownloadService:
         for f in normalized:
             if f == "pdf":
                 results[f] = self.download_pdf(paper)
-            elif f == "abstract":
-                results[f] = self._save_abstract(paper)
             elif f == "meta":
                 results[f] = self._save_meta(paper)
             elif f == "latex":
@@ -95,16 +93,7 @@ class DownloadService:
             .replace(" ", "_")
         )
 
-    def _save_abstract(self, paper: Paper) -> Path:
-        cfg = self.config.get_config()
-        target_dir = self._base_dir_for("abstract")
-        target_dir.mkdir(parents=True, exist_ok=True)
-        title_part = self._safe_filename(paper.title)[:50]
-        dest = target_dir / f"{paper.id}_{title_part}.txt"
-        if dest.exists() and not cfg.download.overwrite_existing:
-            return dest
-        dest.write_text(paper.summary, encoding="utf-8")
-        return dest
+    # abstract テキスト保存は仕様変更により削除
 
     def _save_meta(self, paper: Paper) -> Path:
         cfg = self.config.get_config()
