@@ -14,13 +14,14 @@ from src.infrastructure.storage.config_storage import ConfigManager
 
 class FakeAPI:
     def download_pdf_stream(self, paper: Paper) -> Tuple[Iterator[bytes], int]:  # type: ignore[override]
-        data = b"%PDF-1.4\n%progress%"
-        return iter([data]), len(data)
+        # 空チャンクを含む（if not chunk 分岐を通す）
+        data = [b"", b"%PDF-1.4\n%progress%"]
+        return iter(data), sum(len(x) for x in data)
 
     def download_source(self, arxiv_id: str, stream: bool = False):  # type: ignore[override]
-        data = b"FAKE-TAR"
+        parts = [b"", b"FAKE-TAR"]
         if stream:
-            return iter([data]), len(data)
+            return iter(parts), sum(len(x) for x in parts)
         return data
 
 
@@ -67,4 +68,3 @@ def test_latex_progress_branch(tmp_path: Path):
     p = _paper()
     tar_path = svc.download_latex(p)
     assert tar_path.exists()
-
