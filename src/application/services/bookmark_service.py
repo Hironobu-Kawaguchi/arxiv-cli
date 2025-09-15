@@ -7,7 +7,9 @@
 
 from __future__ import annotations
 
-from typing import List, Optional, Set
+from typing import Any, Dict, List, Optional, Set
+import json
+from pathlib import Path
 
 from ...domain.models.bookmark import Bookmark
 from ...domain.repositories.bookmark_repository import BookmarkRepository
@@ -65,6 +67,26 @@ class BookmarkService:
 
     def get_all_tags(self) -> Set[str]:
         return self.repo.get_all_tags()
+
+    def search_by_status(self, status: str) -> List[Bookmark]:
+        return self.repo.search_by_read_status(status)
+
+    def search_by_rating(self, min_rating: int, max_rating: int = 5) -> List[Bookmark]:
+        return self.repo.search_by_rating(min_rating, max_rating)
+
+    def search_by_downloaded(self, downloaded: bool) -> List[Bookmark]:
+        return self.repo.get_bookmarks_by_download_status(downloaded)
+
+    def export_to_json(self, out_path: Path) -> int:
+        """すべてのブックマークを JSON に書き出す"""
+        data: Dict[str, Any] = {
+            "bookmarks": [b.to_dict() for b in self.repo.get_all_bookmarks()]
+        }
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        return len(data["bookmarks"])  # type: ignore[return-value]
 
     # ----------------------------------------------------------------------
     def _require(self, paper_id: str) -> Bookmark:

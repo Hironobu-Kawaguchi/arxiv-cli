@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Optional, Set
+from typing import List, Optional, Set
+from pathlib import Path
 
 import typer
 
@@ -44,3 +45,66 @@ def remove(paper_id: str) -> None:
         typer.echo("Removed")
     else:
         typer.echo("Not found")
+
+
+# Tag subcommands ------------------------------------------------------------
+tag_app = typer.Typer(help="タグ操作")
+
+
+@tag_app.command("add")
+def tag_add(paper_id: str, tag: str) -> None:
+    svc = _service()
+    changed = svc.add_tag(paper_id, tag)
+    typer.echo("Tag added" if changed else "Tag existed")
+
+
+@tag_app.command("remove")
+def tag_remove(paper_id: str, tag: str) -> None:
+    svc = _service()
+    changed = svc.remove_tag(paper_id, tag)
+    typer.echo("Tag removed" if changed else "Tag not found")
+
+
+app.add_typer(tag_app, name="tag")
+
+
+# Search subcommand ----------------------------------------------------------
+@app.command("search")
+def search(
+    tag: List[str] = typer.Option(
+        [], "--tag", "-t", help="タグでフィルタ（複数指定可）"
+    ),
+    match_all: bool = typer.Option(False, "--all", help="全タグ一致でフィルタ"),
+    status: Optional[str] = typer.Option(None, "--status", help="読了状況"),
+    min_rating: Optional[int] = typer.Option(None, "--min-rating", help="最小評価"),
+    max_rating: int = typer.Option(5, "--max-rating", help="最大評価"),
+    downloaded: Optional[bool] = typer.Option(
+        None, "--downloaded", help="ダウンロード済みでフィルタ (true/false)"
+    ),
+) -> None:
+    """条件でブックマークを検索する"""
+    svc = _service()
+    results = svc.list_bookmarks()
+    if tag:
+        tag_ids = {b.paper_id for b in svc.search_by_tags(tag, match_all=match_all)}
+        results = [b for b in results if b.paper_id in tag_ids]
+    if status:
+        status_ids = {b.paper_id for b in svc.search_by_status(status)}
+        results = [b for b in results if b.paper_id in status_ids]
+    if min_rating is not None:
+        rating_ids = {b.paper_id for b in svc.search_by_rating(min_rating, max_rating)}
+        results = [b for b in results if b.paper_id in rating_ids]
+    if downloaded is not None:
+        dl_ids = {b.paper_id for b in svc.search_by_downloaded(downloaded)}
+        results = [b for b in results if b.paper_id in dl_ids]
+
+    print_bookmarks(results)
+
+
+# Export ---------------------------------------------------------------------
+@app.command("export")
+def export(out: Path = typer.Option(..., "--out", help="出力JSONパス")) -> None:
+    """全ブックマークを JSON にエクスポートする"""
+    svc = _service()
+    count = svc.export_to_json(out)
+    typer.echo(f"Exported {count} bookmarks to {out}")

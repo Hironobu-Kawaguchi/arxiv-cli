@@ -195,6 +195,9 @@ arxiv-cli search run --author Hinton --category cs.AI --from 2024-01-01 --to 202
 # ブックマーク
 ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark add 2301.12345 --tag ai
 ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark list
+ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark tag add 2301.12345 ml
+ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark search --tag ai --all
+ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark export --out /tmp/acli/export.json
 
 # 設定表示
 arxiv-cli config list
