@@ -36,10 +36,16 @@ The project follows a structured specification approach with three core files:
 
 ### Key Development Practices
 - Each completed feature must pass all tests and quality checks
-- Update `tasks.md` with progress after each feature completion
+- **CRITICAL: Update `tasks.md` with progress after each feature completion** - Mark completed tasks as [x]
 - Commit only after all quality gates pass
 - README.md updates are mandatory for milestone completion
 - Tasks in `tasks.md` represent the minimum implementation units
+
+### Tasks Progress Management
+- **Always check and update `tasks.md` before moving to next milestone**
+- Mark completed tasks with [x] and update status
+- Each milestone completion requires tasks.md progress update
+- Follow the 12-milestone roadmap defined in tasks.md
 
 ## Dependencies
 - **Runtime**: arxiv>=2.2.0
