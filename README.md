@@ -43,9 +43,9 @@ uv run python -c "from src.domain.models import Paper, Author, Bookmark; print('
 - アプリケーション層: Search/Bookmark/Download サービスとユースケース
 - CLI: `search`（著者/カテゴリ/日付/ページ）、`bookmark`（add/list/remove/tag/search/export）、`download`（pdf/run/batch）、`config`（list/set）
 - ダウンロード: PDF/LaTeX(.tar.gz)/Meta(json) の保存、上書き制御/サブディレクトリ対応、進捗表示（LaTeX）、履歴管理（JSON）
+- CLI出力整形: 端末幅に応じた表レイアウト、詳細パネルの装飾、`--no-truncate`/`--plain` 時の折返し制御、ダウンロード結果のバッジ表示
 
 今後の予定（Planned）
-- CLI改善: 詳細表示の拡張、整形出力、検索結果のページネーションUI強化
 - テスト: さらなる統合/E2Eテスト、パフォーマンステスト
 - ドキュメント: 利用例の拡充、トラブルシューティング
 
