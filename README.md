@@ -51,8 +51,12 @@ uv run python -c "from src.domain.models import Paper, Author, Bookmark; print('
 
 ## トラブルシューティング
 - Paper not found: 指定IDの論文が見つからない場合、`Paper not found: <id>` と表示されます（IDを確認してください）。
-- ネットワーク/レート制限: 一時的な失敗時は自動で再試行します。続く場合は時間を空けて再実行してください。
-- 権限/ファイルI/O: ダウンロード先ディレクトリの書き込み権限を確認してください。`config path` で設定ファイルの場所を確認できます。
+- ネットワーク/レート制限(429): 自動リトライします。失敗が続く場合は時間を空けるか、`api.rate_limit_delay` を上げてください（`config set api.rate_limit_delay 5`）。
+- 権限/ファイルI/O: ダウンロード先の権限/空き容量を確認。`config list` で `storage.download_dir` を確認・変更できます。
+- 設定不整合: `config validate` で検証、問題がある場合は `config reset` や `config init --dir <path>` を実行。
+- ログ出力が多い/少ない: `config set log_level "\"DEBUG\""` や `"INFO"` で調整。
+- LaTeX 解凍エラー: `.tar.gz` は安全に展開しますが、壊れたアーカイブは抽出をスキップします。元ファイルは `downloads/latex/` に残ります。
+- 履歴/キャッシュ破損: `~/.arxiv-cli/download_history.json` を一時退避、`~/.arxiv-cli/cache/` の不要ファイルを削除して再試行してください。
 
 ## ディレクトリ構成
 
