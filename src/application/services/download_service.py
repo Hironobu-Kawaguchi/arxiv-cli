@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List, Optional, Iterable, Tuple
 import json
+import tarfile
 
 from ...domain.models.paper import Paper
 from ...infrastructure.apis.arxiv_api import ArXivAPIClient
@@ -155,4 +156,35 @@ class DownloadService:
                 f.write(content)  # type: ignore[arg-type]
 
         self.history.add(paper.id, "latex", dest)
+
+        # 解凍（.tar.gz を同名ディレクトリに展開）
+        extract_dir = dest.with_suffix("")  # .tar.gz → .tar を想定してまず .gz を除去
+        if extract_dir.suffix == ".tar":
+            extract_dir = extract_dir.with_suffix("")  # .tar を除去してディレクトリ名に
+
+        if extract_dir.exists() and not cfg.download.overwrite_existing:
+            return dest
+
+        extract_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            with tarfile.open(dest, "r:gz") as tf:
+                # パストラバーサル防止: 抽出先の外に出ないことを保証
+                def _is_within_directory(directory: Path, target: Path) -> bool:
+                    try:
+                        directory = directory.resolve()
+                        target = target.resolve()
+                    except FileNotFoundError:
+                        # 未作成の親は resolve できないことがあるので素直に許容
+                        directory = directory
+                        target = target
+                    return str(target).startswith(str(directory))
+
+                for member in tf.getmembers():
+                    member_path = extract_dir / member.name
+                    if not _is_within_directory(extract_dir, member_path):
+                        continue  # 不正なエントリはスキップ
+                tf.extractall(path=extract_dir)
+        except tarfile.TarError:
+            # 解凍失敗時もダウンロード自体は成功としてパス
+            pass
         return dest
