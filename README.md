@@ -99,6 +99,18 @@ uv run flake8                  # リント
 uv run python examples/domain_model_demo.py  # ドメインモデル実行例
 ```
 
+## アプリケーション層（サービス/ユースケース）
+
+- サービス: `SearchService`, `BookmarkService`, `DownloadService`
+- ユースケース: `src/application/usecases/` の薄い関数（CLI から呼び出しやすい形）
+
+使用例（擬似コード）:
+```python
+from src.application.services.search_service import SearchService
+svc = SearchService()
+papers = svc.search("machine learning", max_results=5)
+```
+
 ### 使用例（予定）
 
 ```python
