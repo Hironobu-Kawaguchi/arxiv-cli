@@ -4,7 +4,7 @@
 AIを研究している大学院生向けのArXiv論文検索・管理CLIアプリケーションの要件を明確にし、システム設計(design.md)、実装タスク(tasks.md)と連携させる。
 
 ## 仕様ファイル
-- requirments.md: 要件定義
+- requirements.md: 要件定義
 - design.md: システム設計
 - tasks.md: 実装タスク
 
