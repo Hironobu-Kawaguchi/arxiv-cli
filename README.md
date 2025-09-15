@@ -180,6 +180,25 @@ print(f"ブックマーク: {bookmark}")
 - API 応答等のキャッシュは `~/.arxiv-cli/cache/` に保存され、有効期限で自動的にパージ可能です。
 - これらのパスは設定ファイル（storage セクション）で変更できます。テストや一時利用では `ConfigManager(config_dir=...)` で分離可能です。
 
+## CLI 基本使用
+
+インストール後は `arxiv-cli` が利用できます。テストや一時利用では設定ルートを環境変数で切り替えられます。
+
+```bash
+# ヘルプ
+arxiv-cli --help
+
+# 検索（API にアクセス）
+arxiv-cli search run "machine learning" --max-results 5
+
+# ブックマーク
+ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark add 2301.12345 --tag ai
+ARXIV_CLI_CONFIG_DIR=/tmp/acli arxiv-cli bookmark list
+
+# 設定表示
+arxiv-cli config list
+```
+
 ## 将来の使用方法（予定）
 
 ```bash
