@@ -552,6 +552,37 @@ class ArXivAPIClient:
         except requests.exceptions.RequestException as e:
             raise NetworkError(f"Failed to download PDF: {e}")
 
+    def download_source(self, arxiv_id: str, stream: bool = False):
+        """
+        LaTeX ソースをダウンロード
+
+        Args:
+            arxiv_id: ArXiv ID（例: 2301.12345）
+            stream: True の場合はストリーム（イテレータ, total_bytes）を返す
+
+        Returns:
+            bytes もしくは (Iterator[bytes], total_bytes)
+        """
+        self.logger.info(f"Downloading source (latex): {arxiv_id}")
+
+        url = f"https://arxiv.org/src/{arxiv_id}"
+        self._wait_for_rate_limit()
+
+        try:
+            if stream:
+                resp = self.session.get(url, timeout=self.timeout * 2, stream=True)
+                resp.raise_for_status()
+                self._update_request_time()
+                total = int(resp.headers.get("Content-Length", 0))
+                return resp.iter_content(8192), total
+            else:
+                resp = self.session.get(url, timeout=self.timeout * 2)
+                resp.raise_for_status()
+                self._update_request_time()
+                return bytes(resp.content)
+        except requests.exceptions.RequestException as e:
+            raise NetworkError(f"Failed to download source: {e}")
+
     def __del__(self) -> None:
         """デストラクタ - HTTPセッションを閉じる"""
         if hasattr(self, "session"):

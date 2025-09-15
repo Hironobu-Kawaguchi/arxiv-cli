@@ -47,7 +47,7 @@ def run(
 
 @app.command("batch")
 def batch(
-    format: List[str] = typer.Option(["pdf"], "--format", "-f", help="フォーマット"),
+    format: List[str] = typer.Option(["pdf"], "--format", "-f", help="フォーマット (pdf/meta/latex)"),
 ) -> None:
     """ブックマーク全件を一括ダウンロードする"""
     api = ArXivAPIClient()

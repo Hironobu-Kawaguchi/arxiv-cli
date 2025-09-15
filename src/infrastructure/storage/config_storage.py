@@ -41,6 +41,9 @@ class StorageConfig(BaseModel):
     cache_dir: str = Field(
         default="~/.arxiv-cli/cache", description="キャッシュディレクトリ"
     )
+    history_file: str = Field(
+        default="~/.arxiv-cli/download_history.json", description="ダウンロード履歴ファイルパス"
+    )
 
 
 class DisplayConfig(BaseModel):

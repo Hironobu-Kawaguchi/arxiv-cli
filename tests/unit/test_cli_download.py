@@ -42,20 +42,21 @@ def test_download_run_multi_formats(tmp_path: Path):
         def download_pdf(self, paper):
             return b"%PDF-1.4\n%fake"
 
+        def download_source(self, arxiv_id, stream=False):
+            if stream:
+                class _Resp:
+                    def __iter__(self):
+                        yield b"fake-tar"
+
+                return iter([b"fake-tar"]), 9
+            return b"fake-tar"
+
     with patch("src.cli.commands.download.ArXivAPIClient", FakeClient):
         r = runner.invoke(
             app,
-            [
-                "download",
-                "run",
-                "2301.55555",
-                "--format",
-                "pdf",
-                "--format",
-                "meta",
-            ],
+            ["download", "run", "2301.55555", "--format", "pdf", "--format", "meta", "--format", "latex"],
             env=env,
         )
         assert r.exit_code == 0
         # 簡易確認: 出力に各フォーマット名が含まれる
-        assert "pdf:" in r.stdout and "meta:" in r.stdout
+        assert "pdf:" in r.stdout and "meta:" in r.stdout and "latex:" in r.stdout

@@ -9,12 +9,14 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Iterable, Tuple
 import json
 
 from ...domain.models.paper import Paper
 from ...infrastructure.apis.arxiv_api import ArXivAPIClient
 from ...infrastructure.storage.config_storage import ConfigManager, get_config_manager
+from ...infrastructure.storage.download_history import DownloadHistoryManager
+from rich.progress import Progress
 
 
 class DownloadService:
@@ -27,6 +29,7 @@ class DownloadService:
     ) -> None:
         self.api = api_client or ArXivAPIClient()
         self.config = config_manager or get_config_manager()
+        self.history = DownloadHistoryManager(config_manager=self.config)
 
     def download_pdf(self, paper: Paper) -> Path:
         """
@@ -54,6 +57,7 @@ class DownloadService:
         content = self.api.download_pdf(paper)
         with open(dest, "wb") as f:
             f.write(content)
+        self.history.add(paper.id, "pdf", dest)
         return dest
 
     def download_formats(self, paper: Paper, formats: List[str]) -> Dict[str, Path]:
@@ -62,7 +66,7 @@ class DownloadService:
 
         Args:
             paper: 論文
-            formats: ["pdf", "abstract", "meta"] のいずれか/複数
+            formats: ["pdf", "meta", "latex"] のいずれか/複数
         Returns:
             フォーマット -> 保存先 Path のマップ
         """
@@ -74,8 +78,7 @@ class DownloadService:
             elif f == "meta":
                 results[f] = self._save_meta(paper)
             elif f == "latex":
-                # 未対応（将来の拡張）
-                raise ValueError("latex ダウンロードは未対応です")
+                results[f] = self.download_latex(paper)
             else:
                 raise ValueError(f"未知のフォーマット: {f}")
         return results
@@ -114,7 +117,42 @@ class DownloadService:
             "pdf_url": paper.pdf_url,
             "abs_url": paper.abs_url,
         }
-        dest.write_text(
-            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        self.history.add(paper.id, "meta", dest)
+        return dest
+
+    def download_latex(self, paper: Paper) -> Path:
+        """LaTeX ソースをダウンロードして保存する (.tar.gz)"""
+        cfg = self.config.get_config()
+        target_dir = self._base_dir_for("latex")
+        target_dir.mkdir(parents=True, exist_ok=True)
+        title_part = self._safe_filename(paper.title)[:50]
+        dest = target_dir / f"{paper.id}_{title_part}.tar.gz"
+        if dest.exists() and not cfg.download.overwrite_existing:
+            return dest
+
+        # ストリーミングで保存し、必要に応じてプログレス表示
+        try:
+            iterator, total = self.api.download_source(paper.id, stream=True)  # type: ignore[assignment]
+            if cfg.display.show_progress and total > 0:
+                with Progress() as progress:
+                    task = progress.add_task("Downloading source", total=total)
+                    with open(dest, "wb") as f:
+                        for chunk in iterator:  # type: ignore[assignment]
+                            if not chunk:
+                                continue
+                            f.write(chunk)
+                            progress.update(task, advance=len(chunk))
+            else:
+                with open(dest, "wb") as f:
+                    for chunk in iterator:  # type: ignore[assignment]
+                        if not chunk:
+                            continue
+                        f.write(chunk)
+        except Exception:
+            content = self.api.download_source(paper.id, stream=False)
+            with open(dest, "wb") as f:
+                f.write(content)  # type: ignore[arg-type]
+
+        self.history.add(paper.id, "latex", dest)
         return dest
