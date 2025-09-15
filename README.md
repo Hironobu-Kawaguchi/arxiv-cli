@@ -34,34 +34,21 @@ uv sync
 uv run python -c "from src.domain.models import Paper, Author, Bookmark; print('ドメインモデル読み込み成功')"
 ```
 
-## 開発状況
+## 実装状況（Implemented / Planned）
 
-このプロジェクトは仕様駆動開発形式で進行中です。
+実装済み（主なもの）
+- 基盤とドメイン: クリーンレイヤー、`Author/Paper/Bookmark`、型・テスト整備
+- 設定/ログ/ストレージ: `ConfigManager`、JSONストレージ、ブックマークリポジトリ
+- API連携: ArXiv APIクライアント（レート制限・リトライ・パース）
+- アプリケーション層: Search/Bookmark/Download サービスとユースケース
+- CLI: `search`（著者/カテゴリ/日付/ページ）、`bookmark`（add/list/remove/tag/search/export）、`download`（pdf/run/batch）、`config`（list/set）
+- ダウンロード: PDF, Abstract(txt), Meta(json) の保存、上書き制御/サブディレクトリ対応
 
-### 完了済み（マイルストーン1-2）
-
-#### プロジェクト基盤
-- クリーンアーキテクチャの実装（CLI/Application/Domain/Infrastructure）
-- 依存関係管理（uv/pyproject.toml/API/ストレージ層）
-- 設定管理システム（Pydantic + JSON設定）
-- テスト基盤（pytest + coverage 80%以上目標）
-
-#### ドメインモデル
-- **Author モデル**: 著者情報のデータクラス
-- **Paper モデル**: 論文情報・ArXiv IDとメタデータ
-- **Bookmark モデル**: ブックマーク機能とタグ管理
-- **リポジトリインターフェース**: データアクセス抽象化
-
-**テスト数**: 86テスト実装済み（Author: 20, Paper: 28, Bookmark: 38）
-
-### 今後の開発（マイルストーン3-12）
-
-- ArXiv API連携とデータ取得
-- データ永続化（JSON ストレージ）
-- アプリケーション層実装
-- CLI コマンド実装
-- 論文検索・ブックマーク機能
-- マルチフォーマットダウンロード機能
+今後の予定（Planned）
+- Download: LaTeX ソース対応、進捗バー表示、履歴管理
+- CLI改善: 詳細表示の拡張、整形出力、検索結果のページネーションUI強化
+- テスト: さらなる統合/E2Eテスト、パフォーマンステスト
+- ドキュメント: 利用例の拡充、トラブルシューティング
 
 ## ディレクトリ構成
 
@@ -179,6 +166,15 @@ print(f"ブックマーク: {bookmark}")
 - ブックマークは `~/.arxiv-cli/bookmarks.json` に JSON 形式で保存されます。
 - API 応答等のキャッシュは `~/.arxiv-cli/cache/` に保存され、有効期限で自動的にパージ可能です。
 - これらのパスは設定ファイル（storage セクション）で変更できます。テストや一時利用では `ConfigManager(config_dir=...)` で分離可能です。
+
+### ダウンロード先フォルダ
+
+- 既定のダウンロードルート: `~/Downloads/arxiv`
+- サブディレクトリ（`download.create_subdirs = true` の場合）
+  - `pdf/` に PDF、`abstract/` にテキスト、`meta/` にメタデータJSON
+- ファイル名: `{id}_{title}` をベースに安全化して保存（長いタイトルは一部切り詰め）
+- 上書き: `download.overwrite_existing` で制御（false なら既存を再利用）
+- 変更: `config list` で現状確認、`config set storage.download_dir "\"/path\""` で更新
 
 ## CLI 基本使用
 
