@@ -143,10 +143,17 @@ arxiv-cli config list
 ```
 
 ### 出力フォーマット
-- **一覧表示**: タイトル、著者、公開日、ID
-- **詳細表示**: 概要、カテゴリ、URL等の詳細情報
+- **一覧表示（表）**: ID, Title, Authors, Date, Cats, Tags（列選択可）
+- **詳細表示（ブロック）**: Title/Authors/Summary/URLs を項目別に整形
+- **端末幅対応**: 折返し/省略の切替（`--no-truncate` で全表示）
+- **モード**: `--plain`（色・罫線なし）, `--json` / `--ndjson`（機械可読）
 - **プログレス表示**: ダウンロード進捗
-- **エラー表示**: 分かりやすいエラーメッセージ
+- **エラー表示**: 分かりやすいメッセージ（次のアクションを併記）
+
+### 出力オプション
+- 共通: `--plain`, `--json`, `--ndjson`
+- search: `--columns id,title,authors,date,cats`, `--details`, `--no-truncate`
+- bookmark list: `--columns id,tags,status`, `--no-truncate`
 
 ## データ設計
 

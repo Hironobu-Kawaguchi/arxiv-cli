@@ -34,10 +34,15 @@ def add(paper_id: str, tag: Optional[str] = typer.Option(None, "--tag")) -> None
 
 @app.command()
 @friendly_errors
-def list() -> None:  # noqa: A003 - command name
+def list(  # noqa: A003 - command name
+    columns: Optional[str] = typer.Option(None, "--columns", help="表示列（カンマ区切り）"),
+    plain: bool = typer.Option(False, "--plain", help="プレーン出力（色/罫線なし）"),
+    no_truncate: bool = typer.Option(False, "--no-truncate", help="省略しない"),
+) -> None:
     """ブックマークを一覧表示する"""
     svc = _service()
-    print_bookmarks(svc.list_bookmarks())
+    cols = [c.strip() for c in columns.split(",")] if columns else None
+    print_bookmarks(svc.list_bookmarks(), columns=cols, plain=plain, no_truncate=no_truncate)
 
 
 @app.command()

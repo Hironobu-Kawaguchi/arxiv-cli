@@ -59,6 +59,9 @@ def search(
         10, "--page-size", min=1, max=100, help="ページサイズ"
     ),
     details: bool = typer.Option(False, "--details", help="詳細表示する"),
+    columns: Optional[str] = typer.Option(None, "--columns", help="表示列（カンマ区切り）"),
+    plain: bool = typer.Option(False, "--plain", help="プレーン出力（色/罫線なし）"),
+    no_truncate: bool = typer.Option(False, "--no-truncate", help="省略しない"),
     sort_by: SortOrder = typer.Option(
         SortOrder.RELEVANCE, case_sensitive=False, help="ソートキー"
     ),
@@ -77,6 +80,5 @@ def search(
         sort_by=sort_by,
         sort_order=sort_order,
     )
-    (
-        print_papers(papers) if not details else print_papers(papers)
-    )  # formatterが簡易のため同一
+    cols = [c.strip() for c in columns.split(",")] if columns else None
+    print_papers(papers, columns=cols, plain=plain, no_truncate=no_truncate)
