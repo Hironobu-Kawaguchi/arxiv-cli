@@ -7,7 +7,7 @@ ArXiv APIとの通信を管理し、論文検索・取得機能を提供する�
 
 import time
 import asyncio
-from typing import List, Optional, Dict, Any, Union
+from typing import List, Optional, Dict, Any, Union, Iterator, Tuple
 from datetime import datetime, timedelta
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -552,7 +552,9 @@ class ArXivAPIClient:
         except requests.exceptions.RequestException as e:
             raise NetworkError(f"Failed to download PDF: {e}")
 
-    def download_source(self, arxiv_id: str, stream: bool = False):
+    def download_source(
+        self, arxiv_id: str, stream: bool = False
+    ) -> Union[bytes, Tuple[Iterator[bytes], int]]:
         """
         LaTeX ソースをダウンロード
 

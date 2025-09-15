@@ -30,8 +30,8 @@ class DownloadHistoryManager:
         self._storage = JsonStorage(history_file)
 
     def add(self, arxiv_id: str, format: str, path: Path) -> None:
-        data = self._storage.load(default={"records": []})  # type: ignore[assignment]
-        recs: List[Dict[str, Any]] = data.get("records", [])  # type: ignore[assignment]
+        data: Dict[str, Any] = self._storage.load(default={"records": []})
+        recs: List[Dict[str, Any]] = data.get("records", [])
         record = DownloadRecord(
             arxiv_id=arxiv_id,
             format=format,
@@ -42,7 +42,6 @@ class DownloadHistoryManager:
         self._storage.save({"records": recs})
 
     def list(self) -> List[DownloadRecord]:
-        data = self._storage.load(default={"records": []})  # type: ignore[assignment]
-        recs: List[Dict[str, Any]] = data.get("records", [])  # type: ignore[assignment]
+        data: Dict[str, Any] = self._storage.load(default={"records": []})
+        recs: List[Dict[str, Any]] = data.get("records", [])
         return [DownloadRecord(**r) for r in recs]
-

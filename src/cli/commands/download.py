@@ -10,6 +10,7 @@ from ...infrastructure.storage.bookmark_json_repository import JsonBookmarkRepos
 from ...infrastructure.storage.config_storage import get_config_manager
 from ...domain.models.paper import Paper
 from ..utils.formatter import print_info
+from ...infrastructure.storage.download_history import DownloadHistoryManager
 
 
 app = typer.Typer()
@@ -62,3 +63,19 @@ def batch(
             continue
         svc.download_formats(paper, formats=format)
     print_info(f"Downloaded {len(bookmarks)} items")
+
+
+# History sub-commands --------------------------------------------------------
+history_app = typer.Typer(help="ダウンロード履歴を表示する")
+
+
+@history_app.command("list")
+def history_list(limit: int = typer.Option(0, "--limit", help="表示件数（0で全件）")) -> None:
+    mgr = DownloadHistoryManager(config_manager=get_config_manager())
+    items = mgr.list()
+    items = items if limit <= 0 else items[-limit:]
+    for r in items:
+        print(f"- {r.timestamp} | {r.arxiv_id} | {r.format} | {r.path}")
+
+
+app.add_typer(history_app, name="history")

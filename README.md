@@ -215,6 +215,10 @@ arxiv-cli download pdf 2301.12345
 arxiv-cli download run 2301.12345                  # 既定: pdf, meta, latex
 arxiv-cli download run 2301.12345 -f pdf -f meta   # 明示指定
 arxiv-cli download batch                           # ブックマーク一括（既定: 全形式）
+
+# ダウンロード履歴
+arxiv-cli download history list        # 全履歴
+arxiv-cli download history list --limit 20
 ```
 
 ## 開発方針

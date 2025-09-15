@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional, Iterable, Tuple
+from typing import Dict, List, Optional, Iterable, Tuple, Iterator, cast
 import json
 import tarfile
 
@@ -134,19 +134,21 @@ class DownloadService:
 
         # ストリーミングで保存し、必要に応じてプログレス表示
         try:
-            iterator, total = self.api.download_source(paper.id, stream=True)  # type: ignore[assignment]
+            iterator, total = cast(
+                Tuple[Iterator[bytes], int], self.api.download_source(paper.id, stream=True)
+            )
             if cfg.display.show_progress and total > 0:
                 with Progress() as progress:
                     task = progress.add_task("Downloading source", total=total)
                     with open(dest, "wb") as f:
-                        for chunk in iterator:  # type: ignore[assignment]
+                        for chunk in iterator:
                             if not chunk:
                                 continue
                             f.write(chunk)
                             progress.update(task, advance=len(chunk))
             else:
                 with open(dest, "wb") as f:
-                    for chunk in iterator:  # type: ignore[assignment]
+                    for chunk in iterator:
                         if not chunk:
                             continue
                         f.write(chunk)
