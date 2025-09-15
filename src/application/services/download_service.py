@@ -1,14 +1,16 @@
 """
 ダウンロードサービス
 
-論文 PDF のダウンロードと保存を行うアプリケーションサービス。
-設定のダウンロードディレクトリ、上書き可否、サブディレクトリ作成に従う。
+論文ファイルのダウンロード/保存を行うアプリケーションサービス。
+対応フォーマット: pdf, abstract(テキスト), meta(JSON)。
+設定（保存先/上書き/サブディレクトリ/テンプレート）に従う。
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
+from typing import Dict, List, Optional
+import json
 
 from ...domain.models.paper import Paper
 from ...infrastructure.apis.arxiv_api import ArXivAPIClient
@@ -52,4 +54,78 @@ class DownloadService:
         content = self.api.download_pdf(paper)
         with open(dest, "wb") as f:
             f.write(content)
+        return dest
+
+    def download_formats(self, paper: Paper, formats: List[str]) -> Dict[str, Path]:
+        """
+        複数フォーマットをまとめてダウンロード/保存する
+
+        Args:
+            paper: 論文
+            formats: ["pdf", "abstract", "meta"] のいずれか/複数
+        Returns:
+            フォーマット -> 保存先 Path のマップ
+        """
+        results: Dict[str, Path] = {}
+        normalized = [f.strip().lower() for f in formats]
+        for f in normalized:
+            if f == "pdf":
+                results[f] = self.download_pdf(paper)
+            elif f == "abstract":
+                results[f] = self._save_abstract(paper)
+            elif f == "meta":
+                results[f] = self._save_meta(paper)
+            elif f == "latex":
+                # 未対応（将来の拡張）
+                raise ValueError("latex ダウンロードは未対応です")
+            else:
+                raise ValueError(f"未知のフォーマット: {f}")
+        return results
+
+    # ------------------------------------------------------------------
+    def _base_dir_for(self, subdir: str) -> Path:
+        cfg = self.config.get_config()
+        base = self.config.get_download_dir()
+        return base / subdir if cfg.download.create_subdirs else base
+
+    def _safe_filename(self, name: str) -> str:
+        return (
+            "".join(c for c in name if c.isalnum() or c in (" ", "-", "_"))
+            .strip()
+            .replace(" ", "_")
+        )
+
+    def _save_abstract(self, paper: Paper) -> Path:
+        cfg = self.config.get_config()
+        target_dir = self._base_dir_for("abstract")
+        target_dir.mkdir(parents=True, exist_ok=True)
+        title_part = self._safe_filename(paper.title)[:50]
+        dest = target_dir / f"{paper.id}_{title_part}.txt"
+        if dest.exists() and not cfg.download.overwrite_existing:
+            return dest
+        dest.write_text(paper.summary, encoding="utf-8")
+        return dest
+
+    def _save_meta(self, paper: Paper) -> Path:
+        cfg = self.config.get_config()
+        target_dir = self._base_dir_for("meta")
+        target_dir.mkdir(parents=True, exist_ok=True)
+        title_part = self._safe_filename(paper.title)[:50]
+        dest = target_dir / f"{paper.id}_{title_part}.json"
+        if dest.exists() and not cfg.download.overwrite_existing:
+            return dest
+        data = {
+            "id": paper.id,
+            "title": paper.title,
+            "authors": [a.name for a in paper.authors],
+            "summary": paper.summary,
+            "published_date": paper.published_date.isoformat(),
+            "updated_date": paper.updated_date.isoformat(),
+            "categories": paper.categories,
+            "pdf_url": paper.pdf_url,
+            "abs_url": paper.abs_url,
+        }
+        dest.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         return dest

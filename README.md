@@ -215,8 +215,9 @@ arxiv-cli bookmark add 2301.12345
 arxiv-cli bookmark list --tag "important"
 
 # ダウンロード
-arxiv-cli download 2301.12345 --format pdf,latex
-arxiv-cli download --list  # ブックマーク一括
+arxiv-cli download pdf 2301.12345
+arxiv-cli download run 2301.12345 --format pdf --format abstract --format meta
+arxiv-cli download batch --format pdf
 ```
 
 ## 開発方針
