@@ -22,17 +22,28 @@ ArXiv CLIは、ArXiv論文データベースを効率的に検索・管理でき
 
 ### インストール
 
-```bash
-# リポジトリのクローン
-git clone <repository-url>
-cd arxiv-cli
-
-# 依存関係のインストール
-uv sync
-
-# ドメインモデルの動作確認
-uv run python -c "from src.domain.models import Paper, Author, Bookmark; print('ドメインモデル読み込み成功')"
-```
+1. リポジトリを取得してディレクトリへ移動します。
+   ```bash
+   git clone <repository-url>
+   cd arxiv-cli
+   ```
+2. 依存関係をロック & インストールします（`.venv/` が自動作成されます）。
+   ```bash
+   uv sync
+   ```
+3. 一時的に仮想環境へ入る場合は `source .venv/bin/activate` を実行するか、以下のように `uv run` でコマンドを包みます。
+   ```bash
+   uv run arxiv-cli --help
+   ```
+4. 設定やデータを別ディレクトリで試したい場合は環境変数で指定します。
+   ```bash
+   export ARXIV_CLI_CONFIG_DIR=$(pwd)/.tmp-config
+   uv run arxiv-cli config init
+   ```
+5. ドメインモデルの読み込み確認（任意）。
+   ```bash
+   uv run python -c "from src.domain.models import Paper, Author, Bookmark; print('ドメインモデル読み込み成功')"
+   ```
 
 ## 実装状況（Implemented / Planned）
 
@@ -85,6 +96,7 @@ uv run pytest                   # 全テスト
 uv run pytest tests/unit/      # 単体テスト
 uv run pytest tests/integration/  # 統合テスト
 uv run pytest tests/e2e/          # E2Eスモーク
+uv run pytest tests/perf/         # パフォーマンスガード
 uv run pytest --cov=src        # カバレッジ測定
 
 # コード品質チェック
@@ -96,19 +108,43 @@ uv run flake8                  # リント
 uv run python examples/domain_model_demo.py  # ドメインモデル実行例
 ```
 
+## 利用例
+
+### CLI クイックスタート
+```bash
+# 論文検索（カテゴリ・著者・期間フィルタ）
+uv run arxiv-cli search run "diffusion model" --category cs.AI --author Song --from 2024-01-01 --to 2024-12-31 --page-size 5
+
+# 詳細出力
+uv run arxiv-cli search run "graph neural networks" --details
+
+# ブックマーク登録と一覧
+uv run arxiv-cli bookmark add 2401.12345 --tag followup
+uv run arxiv-cli bookmark list --no-truncate
+
+# 指定フォーマットでダウンロード
+uv run arxiv-cli download run 2401.12345 --format pdf --format meta
+
+# 設定確認と更新
+uv run arxiv-cli config list
+uv run arxiv-cli config set display.max_results 20
+```
+
 ## アプリケーション層（サービス/ユースケース）
 
 - サービス: `SearchService`, `BookmarkService`, `DownloadService`
 - ユースケース: `src/application/usecases/` の薄い関数（CLI から呼び出しやすい形）
 
-使用例（擬似コード）:
+Python コードから直接利用する場合の例:
 ```python
 from src.application.services.search_service import SearchService
-svc = SearchService()
-papers = svc.search("machine learning", max_results=5)
+s = SearchService()
+papers = s.search("machine learning", max_results=5)
+for paper in papers:
+    print(paper.title)
 ```
 
-### 使用例（予定）
+### Python API 使用例
 
 ```python
 from datetime import datetime
@@ -144,6 +180,10 @@ print(f"論文: {paper}")
 print(f"著者: {paper.get_authors_string()}")
 print(f"ブックマーク: {bookmark}")
 ```
+
+## API仕様
+
+ArXiv APIとの連携仕様・パラメータの詳細は [`docs/api_spec.md`](docs/api_spec.md) を参照してください。クエリの組み立て方法、レスポンスマッピング、レート制限ポリシー、ダウンロードエンドポイントを網羅しています。
 
 ## 設定
 
