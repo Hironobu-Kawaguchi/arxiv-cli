@@ -75,17 +75,9 @@ def sample_config() -> Dict[str, Any]:
 @pytest.fixture
 def sample_paper_data():
     """サンプル論文データを提供する"""
-    return {
-        "id": "2301.12345",
-        "title": "Sample Paper Title",
-        "authors": [{"name": "John Doe"}, {"name": "Jane Smith"}],
-        "summary": "This is a sample paper summary for testing purposes.",
-        "published_date": "2023-01-15T00:00:00Z",
-        "updated_date": "2023-01-20T00:00:00Z",
-        "categories": ["cs.AI", "cs.LG"],
-        "pdf_url": "http://arxiv.org/pdf/2301.12345.pdf",
-        "abs_url": "http://arxiv.org/abs/2301.12345",
-    }
+    data_path = Path(__file__).resolve().parent / "data" / "sample_paper.json"
+    with data_path.open(encoding="utf-8") as f:
+        return json.load(f)
 
 
 @pytest.fixture
@@ -121,7 +113,7 @@ def mock_requests_get(mock_arxiv_api_response):
 
 
 @pytest.fixture(autouse=True)
-def reset_global_instances():
+def reset_global_instances(monkeypatch, tmp_path_factory):
     """各テスト実行前後でグローバルインスタンスをリセットする"""
     # テスト開始前のクリーンアップ
     import src.infrastructure.logging.logger as logger_module
@@ -129,6 +121,9 @@ def reset_global_instances():
 
     logger_module._logger_instance = None
     config_module._config_manager = None
+
+    config_dir = tmp_path_factory.mktemp("config")
+    monkeypatch.setenv("ARXIV_CLI_CONFIG_DIR", str(config_dir))
 
     yield
 

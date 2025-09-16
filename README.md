@@ -103,6 +103,7 @@ uv run pytest --cov=src        # カバレッジ測定
 uv run black .                  # コードフォーマット
 uv run mypy src/               # 型チェック
 uv run flake8                  # リント
+pre-commit run --all-files     # 事前フックで一括チェック
 
 # デモ・動作確認
 uv run python examples/domain_model_demo.py  # ドメインモデル実行例
@@ -128,6 +129,9 @@ uv run arxiv-cli download run 2401.12345 --format pdf --format meta
 # 設定確認と更新
 uv run arxiv-cli config list
 uv run arxiv-cli config set display.max_results 20
+
+# pre-commit をセットアップ
+pre-commit install
 ```
 
 ## アプリケーション層（サービス/ユースケース）

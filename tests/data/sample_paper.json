@@ -1,0 +1,14 @@
+{
+  "id": "2301.12345",
+  "title": "Sample Paper Title",
+  "authors": [
+    {"name": "John Doe"},
+    {"name": "Jane Smith"}
+  ],
+  "summary": "This is a sample paper summary for testing purposes.",
+  "published_date": "2023-01-15T00:00:00Z",
+  "updated_date": "2023-01-20T00:00:00Z",
+  "categories": ["cs.AI", "cs.LG"],
+  "pdf_url": "http://arxiv.org/pdf/2301.12345.pdf",
+  "abs_url": "http://arxiv.org/abs/2301.12345"
+}
