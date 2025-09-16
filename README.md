@@ -83,6 +83,8 @@ uv sync
 # テスト実行
 uv run pytest                   # 全テスト
 uv run pytest tests/unit/      # 単体テスト
+uv run pytest tests/integration/  # 統合テスト
+uv run pytest tests/e2e/          # E2Eスモーク
 uv run pytest --cov=src        # カバレッジ測定
 
 # コード品質チェック
